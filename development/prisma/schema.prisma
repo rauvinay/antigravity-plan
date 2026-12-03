@@ -751,6 +751,7 @@ model SmmService {
   @@index([providerId])
   @@index([externalId])
   @@index([isActive])
+  @@unique([providerId, externalId])
 }
 
 model SmmOrder {
