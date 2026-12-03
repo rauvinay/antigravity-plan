@@ -47,7 +47,7 @@
   - [08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md](./08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md) → *Section 2 (Exact `prisma/schema.prisma`)*, *Section 3 (14-Service Catalog Seed)*, *Section 4 (Blog Posts Seed)*
   - [09-COPILOTKIT-AI-SPEC.md](./09-COPILOTKIT-AI-SPEC.md) → *Section 3 (`AiConversation`, `AiMessage`, `AiUsageLog` Schema)*
   - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Mandate #1)*
-- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule`, `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`, `AiConversation`, `AiMessage`, `AiUsageLog`), push schema to MySQL, and write `prisma/seed.ts` (roles, permissions, currencies, gateways, default modules, navigation items, initial products, demo users).
+- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule`, `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`, `AiConversation`, `AiMessage`, `AiUsageLog`, `ProductBundle*`, `SeoPlanEntitlement`, `SeoUserCreditBalance`, `SeoReportTemplate`, `SeoRequestLog`, `SeoProjectIntegration`), push schema to MySQL, and write `prisma/seed.ts` (roles, permissions, currencies, gateways, default modules, navigation items, initial products, demo users).
 - **Verify**: `npx prisma validate`, `npx prisma db push`, and `npx prisma db seed` succeed with zero errors.
 
 ---
@@ -204,12 +204,12 @@
 
 ## Phase 6 — OpenSEO Suite (16 Workspace Pages, 10 Tools, Crawler & MCP)
 
-### Milestone 6.1 — Missing SEO Workspace APIs & Waterfall Provider Wiring
+### Milestone 6.1 — Missing SEO Workspace APIs, Waterfall & Entitlements
 - **Reference Docs**:
-  - [05-DATABASE-AND-API-ARCHITECTURE.md](./05-DATABASE-AND-API-ARCHITECTURE.md) → *Section 3.4 (SEO Suite — OpenSEO Architecture)*
+  - [05-DATABASE-AND-API-ARCHITECTURE.md](./05-DATABASE-AND-API-ARCHITECTURE.md) → *Section 1.1 (#8 OpenSEO Extensions)*, *Section 3.4 (SEO Suite — OpenSEO Architecture)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.2 (16 Missing SEO Endpoints & Research Stub)*
-- **Scope**: Implement all `/api/seo/*` endpoints (`overview`, `domain`, `research`, `saved-keywords`, `ranks`, `ranks/check`, `audit`, `backlinks`, `local-seo`, `gsc`, `prompt-research`, `prompt-explorer`, `prompt-tracking`, `reports`, `context`, `agent-setup`, `projects/[id]`, `ai-generate`). Wire `querySeoWaterfall()` using Central Hub `seo` & `ai` credentials, SHA-256 `SeoResultCache`, and atomic `SeoProviderBudget` enforcement.
-- **Verify**: Zero `404`s on `/api/seo/*`; `/api/seo/research` returns live/cached provider data instead of `0`s.
+- **Scope**: Implement all `/api/seo/*` endpoints (`overview`, `domain`, `research` with keyword options & `2×` clickstream toggle, `saved-keywords`, `ranks`, `ranks/check`, `audit`, `backlinks`, `local-seo`, `gsc`, `prompt-research`, `prompt-explorer`, `prompt-tracking`, `reports`, `reports/templates`, `context`, `agent-setup`, `projects/[id]`, `projects/[id]/integrations`, `ai-generate`). Wire capability-based `querySeoWaterfall()` using Central Hub `seo` & `ai` credentials (with 15s timeouts), SHA-256 `SeoResultCache`, `SeoPlanEntitlement` / `SeoUserCreditBalance` gating, `SeoProviderBudget`, and `SeoRequestLog`.
+- **Verify**: Zero `404`s on `/api/seo/*`; `/api/seo/research` returns live/cached provider data, logs `SeoRequestLog`, and enforces plan/credit limits.
 
 ### Milestone 6.2 — Real HTTP Site Crawler & AI Visibility Worker
 - **Reference Docs**:
@@ -218,24 +218,24 @@
 - **Scope**: Implement real HTTP `seo_audit` crawler (extracting statusCode, title, meta, H1, wordCount, images, speedMs) populating `SeoAuditPage` and `SeoAuditIssue`, plus `seo.prompt_run` worker querying Central Hub AI providers.
 - **Verify**: Launching a site audit on a URL crawls pages and records real issues in MySQL.
 
-### Milestone 6.3 — Authenticated SEO MCP Server (`/api/seo/mcp/[projectId]`)
+### Milestone 6.3 — Authenticated SEO MCP Server & 12 Agent Skills
 - **Reference Docs**:
   - [05-DATABASE-AND-API-ARCHITECTURE.md](./05-DATABASE-AND-API-ARCHITECTURE.md) → *Section 3.4 (MCP Auth)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 1 (S5 MCP Auth Bypass)*, *Section 2.2 (Wrong MCP URL)*
-- **Scope**: Secure `/api/seo/mcp/[projectId]` with strict SHA-256 `SeoMcpToken` Bearer validation bound to `projectId` and fix the `/api/seo/mcp/` URL in `agent-setup`.
-- **Verify**: Requests with missing or invalid Bearer tokens return `401`; valid project tokens execute MCP tools/resources.
+- **Scope**: Secure `/api/seo/mcp/[projectId]` with strict SHA-256 `SeoMcpToken` Bearer validation bound to `projectId`, fix the `/api/seo/mcp/` URL in `agent-setup`, and add `Copy setup prompt`, `Copy update prompt`, and the 12 documented SEO slash skills (`?tab=skills`).
+- **Verify**: Requests with missing or invalid Bearer tokens return `401`; valid project tokens execute MCP tools/resources and skills load cleanly.
 
 ### Milestone 6.4 — 16 SEO Workspace Pages & 10 Direct SEO Tools
 - **Reference Docs**:
   - [03-USER-DASHBOARD-SPEC.md](./03-USER-DASHBOARD-SPEC.md) → *Section 3 (SEO Suite Pages Table)*
-- **Scope**: Wire all 16 `/dashboard/seo/workspace/*` pages and all 10 `/dashboard/seo/*` direct tools (`health`, `serp`, `competitors`, `ai-visibility`, `citations`, `on-page`, `schema`, `writer`, `briefs`, `meta-studio`) to live APIs (removing all `DEMO_*` and `hashString` mocks).
+- **Scope**: Wire all 16 `/dashboard/seo/workspace/*` pages (including `/reports/templates`, `/settings/integrations` with Embed links & Shopify bypass, Rank Tracking position bands & `Pin to top`, Site Audit `Issues | Pages` dual view & `Copy prompt`) and all 10 `/dashboard/seo/*` direct tools (`health`, `serp`, `competitors`, `ai-visibility`, `citations`, `on-page`, `schema`, `writer`, `briefs`, `meta-studio`) to live APIs (removing all `DEMO_*` and `hashString` mocks).
 - **Verify**: Every SEO page renders real project data and persists user actions in MySQL.
 
-### Milestone 6.5 — Admin SEO Suite (`/admin/seo/*`)
+### Milestone 6.5 — Admin SEO Management Suite (6 Dedicated Pages)
 - **Reference Docs**:
-  - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.4 (SEO Suite)*
-- **Scope**: Wire `/admin/seo/{health,operations,data-sources,limits,api}` to real `SeoAudit`, `SeoResultCache`, and `SeoProviderBudget` tables, replacing duplicate API key inputs with waterfall/quota controls and Integration Hub links.
-- **Verify**: Admin SEO pages reflect live telemetry and enforce budget caps.
+  - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.4 (6 Dedicated SEO Management Pages)*
+- **Scope**: Build/wire `/admin/seo/data-sources` (capability waterfall + advertising metrics toggles), `/admin/seo/limits` (guest access, per-plan entitlements, subscription resets, customer access overrides), `/admin/seo/cache` (`SeoResultCache` TTLs, hit rate, USD saved, purge), `/admin/seo/budgets` (`SeoProviderBudget`, `JobQueue` monitor, Usage & Costs by feature/provider/project), `/admin/seo/health` (provider latency & 429/error telemetry), and `/admin/seo/logs` (`SeoRequestLog` + `AuditLog` change history) — with zero duplicate API key inputs.
+- **Verify**: Admin SEO pages reflect live telemetry, enforce budget caps & plan entitlements, and log every request and config change.
 
 ---
 

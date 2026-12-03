@@ -24,6 +24,12 @@ Keep all 62 existing models and 31 enums, and add/update the following for 100% 
 7. **Hidden Products & Bundles (`Product.visibility`, `ProductBundle`, `ProductBundleItem`)**:
    - Add `ProductVisibility` enum (`PUBLIC`, `HIDDEN`, `DIRECT_LINK`) and `visibility` field on `Product` (plus `directOrderToken?` if needed), and `ProductBundle` / `ProductBundleItem` models for multi-product bundles with `BigInt` / `Decimal` discount rules.
    - **Decimal-Safe Money Rule**: All financial calculations (orders, invoices, wallet debits/credits, taxes, coupons, proration, currency conversion) must use integer `BigInt` cents or `Decimal` — never JavaScript floating-point math.
+8. **OpenSEO Suite Extensions (`SeoPlanEntitlement`, `SeoUserCreditBalance`, `SeoReportTemplate`, `SeoRequestLog`, `SeoProjectIntegration`)**:
+   - `SeoPlanEntitlement`: Links `ProductPackage` (and `"FREE"`) to monthly credit allowance (`Decimal`), max projects, max crawl pages, max tracked keywords, allowed rank schedules, and feature flags (`promptResearch`, `promptExplorer`, `renderJs`, `lighthouse`, `clickstream`, `mcp`).
+   - `SeoUserCreditBalance`: Tracks monthly remaining SEO credits, top-up credits, auto-reload settings, and cycle reset date per user.
+   - `SeoReportTemplate`: Custom report templates (`name`, `whenToUse`, `instructions`, `accentColor`).
+   - `SeoRequestLog`: Per-call telemetry (`userId`, `projectId`, `feature`, `provider`, `cacheHit`, `statusCode`, `latencyMs`, `costUsd`, `createdAt`).
+   - `SeoProjectIntegration`: Per-project `GSC`, `GA4`, `Shopify` crawler bypass, and read-only `Embed` share token.
 
 ---
 

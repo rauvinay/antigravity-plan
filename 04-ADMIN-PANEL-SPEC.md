@@ -21,7 +21,7 @@
     - *(If any two legacy menu items are true synonyms, consolidate to one clean menu item rather than keeping duplicate links.)*
   - **No Orphaned Pages**: Every existing page in Admin, User Dashboard, and Public Frontend **must** have a visible navigation link in its respective Sidebar / Navbar whenever its parent module is enabled in `B. App & Modules` (and be hidden when disabled).
   - Add dedicated **SMM Management** section in `AdminSidebar` (gated by `smm_panel`): `Orders Queue` (`/admin/smm/orders`), `Service Manager` (`/admin/smm/services`), `Categories` (`/admin/smm/categories`), `Providers & APIs` (`/admin/smm/providers`), `Import Services & Pricing` (`/admin/smm/import`).
-  - Add dedicated **SEO Management** section in `AdminSidebar` (gated by `seo_suite`): `SEO Health` (`/admin/seo/health`), `Operations & Crawls` (`/admin/seo/operations`), `Data Sources` (`/admin/seo/data-sources`), `Quotas & Limits` (`/admin/seo/limits`), `API Configuration` (`/admin/seo/api`).
+  - Add dedicated **SEO Management** section in `AdminSidebar` (gated by `seo_suite`): `System Health` (`/admin/seo/health`), `Tool Data Sources` (`/admin/seo/data-sources`), `Limits & Entitlements` (`/admin/seo/limits`), `Cache & Processing` (`/admin/seo/cache`), `Budgets, Queues & Usage` (`/admin/seo/budgets`), `Request & Change Logs` (`/admin/seo/logs`).
   - Eliminate all **duplicate React `key={item.href}`** collisions (`/admin/integrations`, `/admin/api-keys`, `/admin/settings/auth`, `/admin/settings/invoicing`, `/admin/settings/notifications`, `/admin/announcements`, `/admin/logs`, `/admin/products/addons`).
   - Fix misplaced links (`Domains & Servers` and `Provisioning` pointing to `dataforseo`/`stripe`).
   - Fix `/admin/kb` redirect (point to `/admin/support/kb`, not `/admin/store/pages`).
@@ -114,10 +114,14 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
   - `services` & `categories`: Real `SmmService` CRUD + bulk margin update.
   - `providers`: Manages SMM Providers directly (`SmmProvider`: name, base URL, encrypted `apiKeyEnc`, default markup %) — **exempted from Central Integration Hub** — plus live `Test Balance` (`action=balance`).
   - `import`: Fetches live catalog from PerfectPanel `action=services`, previews margin markup, and bulk-upserts into `SmmService`.
-- **`/admin/seo/*`**:
-  - `api` & `data-sources`: **Remove duplicate API key fields**; instead configure provider waterfall order, enable/disable per-feature, and link to Integration Hub for credentials.
-  - `limits`: Wired to `SeoProviderBudget` (`dailyCapUsd`, `monthlyCapUsd`, per-tier user quotas).
-  - `health` & `operations`: Real `SeoAudit` / `SeoPromptRun` / `SeoResultCache` telemetry and error logs.
+- **`/admin/seo/*` (6 Dedicated SEO Management Pages — Zero Duplicate API Keys)**:
+  - *Credentials*: Master SEO & AI keys live **only** in Central Integration Hub (`/admin/integrations/category/seo` & `ai`); customer per-project GSC/GA4/Shopify/Embeds live in User Dashboard.
+  - **`/admin/seo/data-sources`** (*Tool Data Sources & Advertising Metrics*): Capability-based waterfall priority lists (`Keyword Research`, `SERP & Rank Tracking`, `Backlinks`, `Local SEO Maps`, `On-Page/Lighthouse`, `AI Visibility`) + toggles for **Clickstream-refined volumes** (`2×` credit multiplier), **CPC**, **Paid Competition**, and **Ad Spend Estimates**.
+  - **`/admin/seo/limits`** (*Guest Access, Plans, Entitlements, Subscriptions & Customer Access*): Public `/tools` guest rate limits; per-`ProductPackage` tier matrix (`Free`, `Standard`, `Growth`, `Enterprise`: monthly credit allowance auto-reset on `ClientService` renewal, max projects, max crawl pages `50`–`10,000`, max tracked keywords, allowed rank schedules, feature gates for `Prompt Research`, `Prompt Explorer`, `Render JS`, `Lighthouse`, `Clickstream`, `MCP`); plus per-user/project **Customer Access Overrides** (bonus credits, custom limits, suspend).
+  - **`/admin/seo/cache`** (*Result Processing & Cache*): `SeoResultCache` TTL per feature, live **Cache Hit Rate %**, **Estimated USD Saved**, **Purge Expired** & **Purge by Domain/Feature**.
+  - **`/admin/seo/budgets`** (*Budgets, Queues & Usage/Costs*): `SeoProviderBudget` daily/monthly USD caps (`80%` alert + `100%` circuit breaker), `JobQueue` monitor (`seo_audit`, `seo.rank_check`, `seo.prompt_run` with Retry/Cancel/Run Now), and **Usage & Costs** analytics (`Spend by Feature`, `Spend by Provider`, `Top Spending Customers/Projects`, `Revenue vs API Cost Margin`).
+  - **`/admin/seo/health`** (*System Health*): Live provider latency (`ms`), `200` vs `429`/`5xx` error rates, crawler health, last successful check.
+  - **`/admin/seo/logs`** (*Request Logs & Change History*): Filterable `SeoRequestLog` (timestamp, user, project, feature, provider, cacheHit, statusCode, latencyMs, costUsd) + immutable `AuditLog` change history for admin SEO config edits.
 
 ### 3.5 Support, CMS, Automation, Settings, Backups & Updates
 - **`/admin/inbox`**: Real `GET/POST/PATCH /api/admin/inbox` (`Lead` + `Ticket` unified view).

@@ -73,23 +73,23 @@
 
 ## 3. SEO Suite Pages (`/dashboard/seo/*` — OpenSEO Architecture)
 
-Inspired by `every-app/open-seo`, **all 16 workspace pages and 10 direct tools** must be backed by real `/api/seo/*` endpoints (zero `DEMO_*` fallbacks, zero 404s):
+Inspired by `every-app/open-seo` (`app.openseo.so`), **all 16 workspace pages and 10 direct tools** must be backed by real `/api/seo/*` endpoints (zero `DEMO_*` fallbacks, zero 404s) with plan/credit entitlement gating:
 
-| Page | Backend Endpoint | Real Data Source |
+| Page | Backend Endpoint | Real Data Source & OpenSEO Features |
 | :--- | :--- | :--- |
-| `workspace/dashboard` | `GET /api/seo/overview?projectId=` | Aggregates `SeoAudit`, `SeoRankKeyword`, `SeoSavedKeyword`, `SeoPromptObservation` |
-| `workspace/domain-overview` | `GET /api/seo/domain?projectId=&domain=` | `querySeoWaterfall()` (DataForSEO/SE Ranking/Semrush) + `SeoResultCache` |
-| `workspace/keyword-research` | `POST /api/seo/research` + `POST /api/seo/saved-keywords` | `querySeoWaterfall()` + `SeoSavedKeyword` |
-| `workspace/saved-keywords` | `GET/DELETE /api/seo/saved-keywords` | `SeoSavedKeyword` |
-| `workspace/rank-tracking` | `GET/POST /api/seo/ranks` + `POST /api/seo/ranks/check` | `SeoRankDomain` + `SeoRankKeyword` + live SERP check |
-| `workspace/site-audit` | `GET/POST /api/seo/audit` | `SeoAudit` + `SeoAuditPage` + `SeoAuditIssue` (real HTTP crawler) |
-| `workspace/backlinks` | `GET /api/seo/backlinks?projectId=` | `querySeoWaterfall()` backlink endpoint + `SeoResultCache` |
-| `workspace/local-seo` | `GET/POST /api/seo/local-seo` | DataForSEO Maps/Local Pack API + `SeoResultCache` |
-| `workspace/gsc-insights` | `GET /api/seo/gsc?projectId=` | User's connected Google OAuth GSC/GA4 token |
-| `workspace/prompt-research`, `prompt-explorer`, `prompt-tracking` | `GET/POST /api/seo/prompts*` | `SeoPromptTracker`, `SeoPromptTopic`, `SeoTrackedPrompt`, `SeoPromptRun`, `SeoPromptObservation` queried against Central Hub `ai` providers |
-| `workspace/reports` | `GET/POST /api/seo/reports` | `SeoReport` (AI-synthesized Markdown from project data) |
-| `workspace/context` | `GET/PUT /api/seo/context` | `SeoProjectContext` |
-| `workspace/agent-setup` | `GET/POST /api/seo/agent-setup` | Generates scoped MCP Bearer token (`SeoMcpToken` hash) for `/api/seo/mcp/[projectId]` (fixes `/api/seo-mcp/...` URL typo) |
-| `workspace/settings` | `GET/PATCH/DELETE /api/seo/projects/[id]` | `SeoProject` CRUD |
-| Direct AI Tools (`writer`, `briefs`, `meta-studio`) | `POST /api/seo/ai-generate` | Uses Central Hub `ai` provider + saves drafts in `SeoReport` / `SeoBrief` |
-| Direct Analysis Tools (`health`, `serp`, `competitors`, `ai-visibility`, `citations`, `on-page`) | Reuses `/api/seo/audit`, `/api/seo/research`, `/api/seo/domain`, `/api/seo/prompts`, and real `fetch()` HTML parser for `on-page` | Zero `hashString` fake math |
+| `workspace/dashboard` | `GET /api/seo/overview?projectId=` | 3 tabs (`Overview`, `Keywords`, `Backlinks`), Onboarding checklist, GSC/GA4 connect cards, Rankings, Site health + top issues, New backlinks. |
+| `workspace/domain-overview` | `GET /api/seo/domain?projectId=&domain=` | `querySeoWaterfall()` + `SeoResultCache` (Subdomains/Domain scope, Country, Organic traffic, Top keywords, Top pages, Competitor quick-lookups). |
+| `workspace/keyword-research` | `POST /api/seo/research` + `POST /api/seo/saved-keywords` | Wildcard search (`best * for dogs`), Country/City, Options popover (`150/300/500`, `Auto/Phrase/Category/PASF`, `Clickstream 2× credits`, `Group similar`), pre-search suggestions. |
+| `workspace/saved-keywords` | `GET/DELETE/POST /api/seo/saved-keywords` | `SeoSavedKeyword` with `Import keywords` modal (multiline/CSV, Tag, optional `"Fetch volume, difficulty and CPC now"`), tag filter, CSV export. |
+| `workspace/rank-tracking` | `GET/POST /api/seo/ranks` + `POST /api/seo/ranks/check` | `Add domain` modal (`Country`, `Language`, `City/Region`, `Mobile/Desktop/Both`, `Daily/Weekly/Monthly/By hand`, `Top 40`, live cost estimator), `Positions over time` (`Top 3`, `4–10`, `11–20`, `Below 20`), `Biggest moves`, `Pin to top`, `Match case`. |
+| `workspace/site-audit` | `GET/POST /api/seo/audit` | `Pages to crawl` (`10–10,000` by plan), `Options` (`Lighthouse`, `Render JS`, `Skip these paths` wildcards), dual `Issues` (`Group by Issue`, `How to fix`, `Copy prompt`, `Copy URLs`, `Every issue on <path>`) & `Pages` views. |
+| `workspace/backlinks` | `GET /api/seo/backlinks?projectId=` | `querySeoWaterfall()` + `SeoResultCache` (referring domains, authority, anchor text, 12-month links won/lost, top earning pages). |
+| `workspace/local-seo` | `GET/POST /api/seo/local-seo` | `Add business` modal (Business name, City → Find listing), DataForSEO Maps/Local Pack grid check. |
+| `workspace/gsc-insights` | `GET /api/seo/gsc?projectId=` | Per-project Google OAuth GSC/GA4 token (`Performance`, `What moved`, `Opportunities` pos 5–20). |
+| `workspace/prompt-research`, `prompt-explorer`, `prompt-tracking` | `GET/POST /api/seo/prompts*` | Plan-gated `Prompt Research` & `Prompt Explorer` (4 models side-by-side: ChatGPT, Claude, Gemini, Perplexity); `Prompt Tracking` (`Prompts`, `Competitors`, `Citations` views, `Add prompts` + AI `Generate`, `All/Non-branded/Branded` filter, `Tracking settings` modal). |
+| `workspace/reports` (+ `/reports/templates`) | `GET/POST /api/seo/reports*` | `SeoReport` + `SeoReportTemplate` (`Name`, `When to use`, quick-insert `Audience/Sections/Tone/Sign-off/Accent colour`, `Instructions`), prompt starters. |
+| `workspace/context` | `GET/PUT /api/seo/context` | Sticky anchor nav (`The business` + `Writing preferences`, `Competitors`, `Key pages`, `Custom sections`, `Research log`). |
+| `workspace/agent-setup` | `GET/POST /api/seo/agent-setup` | Generates scoped `SeoMcpToken` for `/api/seo/mcp/[projectId]`, `Copy setup prompt`, `Copy update prompt`, and `Skills` tab (12 documented SEO slash skills). |
+| `workspace/settings` (+ `/settings/integrations`) | `GET/PATCH/DELETE /api/seo/projects/[id]` | General (`Name`, `Website`, `Country`, `Language`, `Archive`) + Project Integrations (`GSC`, `GA4`, read-only `Embed links`, `Shopify` crawler bypass). |
+| Direct AI Tools (`writer`, `briefs`, `meta-studio`) | `POST /api/seo/ai-generate` | Uses Central Hub `ai` provider + saves drafts/schemas to project (`SeoReport`). |
+| Direct Analysis Tools (`health`, `serp`, `competitors`, `ai-visibility`, `citations`, `on-page`) | Reuses `/api/seo/audit`, `/api/seo/research`, `/api/seo/domain`, `/api/seo/prompts`, and real `fetch()` HTML parser | Zero `hashString` fake math. |
