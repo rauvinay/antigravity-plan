@@ -43,7 +43,8 @@ export type IntegrationSlug =
   | "perfectpanel"
   | "slack"
   | "wordpress"
-  | "shopify";
+  | "shopify"
+  | "mailchimp";
 
 interface IntegrationIconProps {
   slug: IntegrationSlug;
@@ -598,6 +599,18 @@ const icons: Record<IntegrationSlug, React.FC<{ size?: number }>> = {
       aria-label="Shopify"
     >
       <path d="M12 2L2 12l10 10 10-10z" fill="#96BF48" />
+    </svg>
+  ),
+  mailchimp: ({ size = 20 }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Mailchimp"
+    >
+      <path d="M12 2L2 12l10 10 10-10z" fill="#FFE400" />
     </svg>
   ),
 };
