@@ -1,118 +1,192 @@
-# 07 — Phased Build Roadmap & Milestones
+# 07 — Phased Build Roadmap & Granular Milestones
 
-> **Purpose**: Breaks the WebServicers full-stack rebuild into **8 sequential, self-contained phases**. Each phase produces a verifiable working milestone so an AI agent or engineering team can build, test, and lock in progress incrementally without context overload.
+> **Purpose**: Breaks the WebServicers full-stack rebuild into **8 sequential phases**, with each phase further subdivided into **small, focused milestones** (`1.1`, `1.2`, ...). An AI agent or developer can execute **one milestone at a time**, verify it, and proceed cleanly without context overload.
 
 ---
 
-## Overview of Phases
+## Phase Overview
 
-| Phase | Milestone Name | Primary Specs Referenced | Depends On |
-| :--- | :--- | :--- | :--- |
-| **Phase 1** | Workspace, Design System & Database Foundation | `00`, `01`, `05` | — |
-| **Phase 2** | Auth, Security, RBAC, Central Integration Hub & App Modules | `04`, `05`, `06` | Phase 1 |
-| **Phase 3** | Database-Driven Public Frontend, Cart & Direct Checkout | `01`, `02` | Phase 2 |
-| **Phase 4** | User Dashboard Core, Orders, Billing, Payments & Support | `03`, `05` | Phase 3 |
-| **Phase 5** | SMM Panel (PerfectPanel API v2) & Background Queue Workers | `03`, `04`, `05` | Phase 4 |
-| **Phase 6** | OpenSEO Suite (16 Workspace Pages, 10 Tools, Crawler & MCP) | `03`, `04`, `05` | Phase 2, 4 |
-| **Phase 7** | Unified Admin Console, De-Duplicated Settings, Backups & OTA Updates | `04`, `05`, `06` | Phase 2–6 |
-| **Phase 8** | Full-Stack QA, Security Audit Verification & Promotion to `production/` | `00`, `06` | Phase 7 |
+| Phase | Phase Name | Milestones | Primary Specs | Depends On |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phase 1** | Workspace, Design System & Database Foundation | `1.1` – `1.4` | `00`, `01`, `05` | — |
+| **Phase 2** | Auth, Security, RBAC, Central Integration Hub & App Modules | `2.1` – `2.4` | `04`, `05`, `06` | Phase 1 |
+| **Phase 3** | Database-Driven Public Frontend, Cart & Direct Checkout | `3.1` – `3.5` | `01`, `02` | Phase 2 |
+| **Phase 4** | User Dashboard Core, Orders, Billing, Payments & Support | `4.1` – `4.5` | `03`, `05` | Phase 3 |
+| **Phase 5** | SMM Panel (PerfectPanel API v2) & Background Queue Workers | `5.1` – `5.4` | `03`, `04`, `05` | Phase 4 |
+| **Phase 6** | OpenSEO Suite (16 Workspace Pages, 10 Tools, Crawler & MCP) | `6.1` – `6.5` | `03`, `04`, `05` | Phase 2, 4 |
+| **Phase 7** | Unified Admin Console, De-Duplicated Settings, Backups & OTA Updates | `7.1` – `7.5` | `04`, `05`, `06` | Phase 2–6 |
+| **Phase 8** | Full-Stack QA, Security Audit Verification & Promotion to `production/` | `8.1` – `8.3` | `00`, `06` | Phase 7 |
 
 ---
 
 ## Phase 1 — Workspace, Design System & Database Foundation
-- **Goal**: Establish the isolated `development/` and `production/` repository structure, implement the 100% exact UI/UX design system, and stand up the complete MySQL Prisma schema and seed data.
-- **Scope**:
-  - Create top-level `development/` (active codebase) and `production/` (clean release target) directories.
-  - Initialize Next.js 15 (App Router, TypeScript strict), Tailwind CSS v4, and Prisma inside `development/`.
-  - Implement `globals.css` and `layout.tsx` with exact Marketing (`#fcfbf7`, `#14232b`, `#5b62d4`, `#85ecce`) and Workspace Light/Dark (`#ededf5`, `#5966c8`, `#23d5a2`, `#7480f1`) tokens, `Plus Jakarta Sans` + `Spline Sans Mono`, and `.cpki-btn-danger`.
-  - Build all `src/components/ui/*` primitives (`Badge`, `Button`, `Card`, `DataTable`, `Dropdown`, `Input`, `Modal`, `PageHeader`, `Tabs`) and `IntegrationIcon` SVG registry (distinct icon per integration).
-  - Author `prisma/schema.prisma` (all 62 existing models + `AppModule`, `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`), push schema to MySQL, and seed roles, permissions, currencies, gateways, default modules, navigation items, initial products, and users.
-- **Milestone Acceptance Criteria**:
-  - TypeScript compiles with zero errors; Prisma schema validates and pushes cleanly; `prisma/seed.ts` populates MySQL with zero errors.
+
+### Milestone 1.1 — Repository & Project Initialization (`development/` & `production/`)
+- **Scope**: Create top-level `development/` (active codebase) and `production/` (clean release target) directories; initialize Next.js 15 (App Router, TypeScript strict), Tailwind CSS v4, and Prisma inside `development/`; configure `.env` template.
+- **Verify**: `development/` boots with `npm run dev` and `npx tsc --noEmit` passes.
+
+### Milestone 1.2 — Exact CSS Tokens & Typography
+- **Scope**: Implement `src/app/globals.css` and `src/app/layout.tsx` with 100% exact Marketing (`#fcfbf7`, `#14232b`, `#5b62d4`, `#85ecce`, `.glass-pill`, `.surface-card`, `.bg-copilot-gradient`, `.bg-dark-enterprise`) and Workspace Light/Dark (`#ededf5`, `#5966c8`, `#23d5a2`, `#7480f1`) tokens, `Plus Jakarta Sans` + `Spline Sans Mono`, and `.cpki-btn-danger`.
+- **Verify**: Light and dark theme CSS variables resolve cleanly with zero missing CSS classes.
+
+### Milestone 1.3 — UI Primitives & Integration Brand Icons
+- **Scope**: Build all `src/components/ui/*` primitives (`Badge`, `Button`, `Card`, `DataTable`, `Dropdown`, `Input`, `Modal`, `PageHeader`, `Tabs`) and `src/components/icons/IntegrationIcon.tsx` with distinct brand SVG icons for every integration provider.
+- **Verify**: All primitives and integration icons render cleanly in TypeScript strict mode.
+
+### Milestone 1.4 — Full MySQL Prisma Schema & Database Seed
+- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule`, `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`), push schema to MySQL, and write `prisma/seed.ts` (roles, permissions, currencies, gateways, default modules, navigation items, initial products, demo users).
+- **Verify**: `npx prisma validate`, `npx prisma db push`, and `npx prisma db seed` succeed with zero errors.
 
 ---
 
 ## Phase 2 — Auth, Security, RBAC, Central Integration Hub & App Modules
-- **Goal**: Harden authentication and authorization across the platform, and build the centralized Integration Hub and App & Modules toggle system before any feature pages are wired.
+
+### Milestone 2.1 — Crypto, Vault, Session, RBAC & Module Guard Core
+- **Scope**: Implement `crypto.ts` (AES-256-GCM), `vault.ts`, `session.ts` (blocking both `SUSPENDED` and `BANNED` users), `rbac.ts` (`requireAuth` + granular `requirePermission`), `oauth.ts` (requiring verified email), `totp.ts`, and `module-guard.ts`. Update `src/middleware.ts` (never mark `/api/admin` as public).
+- **Verify**: Unit/smoke checks confirm `SUSPENDED`/`BANNED` sessions are rejected and `requirePermission` enforces `RolePermission` rules.
+
+### Milestone 2.2 — Authentication & Password Reset APIs
+- **Scope**: Build `/api/auth/*` (`login`, `register`, `logout`, `me`, `2fa`, `forgot-password`, `reset-password`, `oauth/[provider]`, `oauth/[provider]/callback`) with server-side Turnstile/reCAPTCHA verification when enabled in Central Hub.
+- **Verify**: Login, register, 2FA TOTP, OAuth callback, and password reset flows succeed against MySQL.
+
+### Milestone 2.3 — Admin Shell, Sidebar & Topbar
+- **Scope**: Build `AdminShell`, `AdminSidebar` (docked 244px desktop rail, zero duplicate React keys, module-gated), and `AdminTopbar` (live counts, Command Palette `⌘K`, Loon drawer hook, real user profile).
+- **Verify**: `/admin` layout renders with zero React key console errors and respects active session + module visibility.
+
+### Milestone 2.4 — Central Integration Hub (`A. Integrations`) & App Toggles (`B. App & Modules`)
 - **Scope**:
-  - Implement `crypto.ts` (AES-256-GCM), `vault.ts`, `session.ts` (blocking both `SUSPENDED` and `BANNED` accounts), `rbac.ts` (`requireAuth` + `requirePermission` enforced on all protected routes), `oauth.ts` (verified email required), `totp.ts`, and `module-guard.ts`.
-  - Implement `/api/auth/*` (`login`, `register`, `logout`, `me`, `2fa`, `forgot-password`, `reset-password`, `oauth/[provider]`, `oauth/[provider]/callback`) with server-side captcha verification when enabled.
-  - Build `AdminShell`, `AdminSidebar` (docked 244px desktop rail, zero duplicate React keys, module-gated), and `AdminTopbar`.
-  - Build **Admin → Integrations**:
-    - `A. Integrations` (`/admin/integrations` & `[id]`) + `/api/admin/integrations` & `/api/admin/integrations/test` (encrypted credential vault, distinct brand icons, multi-field state, live Test Connection).
-    - `B. App & Modules` (`/admin/integrations/modules`) + `/api/admin/modules` & `/api/modules/public` (toggles for `products_store`, `smm_panel`, `seo_suite`, `support_helpdesk`, `billing_wallet`, `affiliates_resellers`, `ai_copilot`, `blog_cms`, `knowledge_base`, `public_api`).
-- **Milestone Acceptance Criteria**:
-  - Unauthenticated requests to `/api/admin/*` return `401`; OAuth, 2FA, and password reset work end-to-end; credentials save encrypted in `db.integration`; toggling modules persists in MySQL and gates navigation/APIs.
+  - `A. Integrations` (`/admin/integrations` & `[id]`) + `/api/admin/integrations` & `/api/admin/integrations/test` (encrypted credential vault, distinct brand icons, multi-field state, live Test Connection).
+  - `B. App & Modules` (`/admin/integrations/modules`) + `/api/admin/modules` & `/api/modules/public` (toggles for `products_store`, `smm_panel`, `seo_suite`, `support_helpdesk`, `billing_wallet`, `affiliates_resellers`, `ai_copilot`, `blog_cms`, `knowledge_base`, `public_api`).
+- **Verify**: Unauthenticated `/api/admin/*` returns `401`; credentials save encrypted in `db.integration`; toggling a module persists in MySQL and hides/shows its navigation & APIs.
 
 ---
 
 ## Phase 3 — Database-Driven Public Frontend, Cart & Direct Checkout
-- **Goal**: Replace all static marketing data with live MySQL-backed content and link the Public Storefront directly to the User Dashboard and Checkout.
-- **Scope**:
-  - Build DB-driven `Navbar` (`NavigationItem` + `Setting`, session-aware: shows `Dashboard` / `Admin Console` + Cart badge when logged in) and `Footer`.
-  - Build Homepage (`/`), `/services`, unified dynamic `/services/[slug]` (auto-created/updated from Admin `Product`, `ProductPackage`, `ProductAddon`, `ProductRequirement`, with redirects from legacy top-level service URLs), and `/pricing` (DB `Currency` rates).
-  - Build `/cart` (`/api/cart`, `/api/coupons/validate`) and `/checkout` (auto-skips account step for logged-in users, inline login/register for guests, dynamic `ProductRequirement` intake, enabled `PaymentGateway` selector).
-  - Build `/login`, `/register`, `/forgot-password`, `/reset-password` (honoring `?redirect=`), `/tools`, `/blog` & `/blog/[slug]` (`BlogPost`), `/kb` (`KnowledgeBase` with live search), `/help`, `/talk-to-an-expert`, `/contact` (reading query params), legal pages (`#gdpr` anchor + persisted `/cookie-settings`), and `/install`.
-- **Milestone Acceptance Criteria**:
-  - Zero static service/blog/nav arrays remain; creating or editing a product in DB immediately reflects on `/services` and `/services/[slug]`; logged-in users clicking `Get Started` land directly on `/checkout`.
+
+### Milestone 3.1 — Dynamic Navbar, Footer & Session-Aware Header
+- **Scope**: Build DB-driven `Navbar` (`NavigationItem` + `Setting`, session-aware: shows `Dashboard` / `Admin Console` + Cart badge when logged in) and `Footer`, plus `/api/navigation`.
+- **Verify**: Updating navigation items or brand settings in DB immediately updates the public header/footer; logged-in users see `Dashboard` instead of `Sign in`.
+
+### Milestone 3.2 — Homepage, Services Catalog & Dynamic `/services/[slug]`
+- **Scope**: Build Homepage (`/`), `/services`, unified dynamic `/services/[slug]` (auto-created/updated from Admin `Product`, `ProductPackage`, `ProductAddon`, `ProductRequirement`, plus redirects from legacy top-level service URLs), and `/pricing` (DB `Currency` converter).
+- **Verify**: Creating or editing a product in MySQL immediately reflects on `/services` and `/services/[slug]` with zero static fallback arrays.
+
+### Milestone 3.3 — Cart (`/cart`) & Direct Checkout (`/checkout`)
+- **Scope**: Build `/cart` (`/api/cart`, `/api/coupons/validate`) and `/checkout` (auto-skips account step for logged-in users, inline login/register for guests, dynamic `ProductRequirement` intake form, enabled `PaymentGateway` selector).
+- **Verify**: Logged-in users clicking `Get Started` on any service/pricing tier go directly to `/checkout` (never `/login` or 404).
+
+### Milestone 3.4 — Public Auth & Lead Capture Pages
+- **Scope**: Build `/login`, `/register`, `/forgot-password`, `/reset-password` (honoring `?redirect=`, real OAuth buttons, real captcha), `/talk-to-an-expert`, and `/contact` (reading `?service=`, `?tier=`, `?ref=`, `?topic=`, `?role=` query params).
+- **Verify**: OAuth buttons hit `/api/auth/oauth/*`, `?redirect=/checkout` returns users to checkout, and lead forms persist to `db.lead`.
+
+### Milestone 3.5 — Blog, Knowledge Base, Tools, Legal & Installer
+- **Scope**: Build `/tools`, `/blog` & `/blog/[slug]` (`BlogPost`), `/kb` (`KnowledgeBase` with live search), `/help`, `/about`, `/careers`, `/press`, `/sitemap`, legal pages (`/legal`, `/privacy` with `#gdpr` anchor, `/terms`, `/cookies`, persisted `/cookie-settings`), and `/install`.
+- **Verify**: All blog/KB/legal links resolve with zero 404s and `/cookie-settings` persists preferences.
 
 ---
 
 ## Phase 4 — User Dashboard Core, Orders, Billing, Payments & Support
-- **Goal**: Eliminate `portal-store.ts` (`localStorage` mock state) completely and connect every core User Dashboard workflow to MySQL and real payment gateways.
-- **Scope**:
-  - Build `DashboardShell`, `DashboardSidebar` (canonical links, module-gated, live SEO project switcher), and `DashboardTopbar` (real user data, notifications, working `Sign out`, `?tab=` deep links).
-  - Wire `/dashboard`, `/dashboard/plans`, `/dashboard/orders` & `[id]` (real requirements, conversations, user cancel request), `/dashboard/invoices` & `/dashboard/billing/[id]`, `/dashboard/add-funds` (no pre-payment wallet credit), `/dashboard/website`, `/dashboard/integrations`, `/dashboard/support` (`/api/crm/tickets`), `/dashboard/affiliate`, `/dashboard/sub-accounts` (authenticated), and 8-tab `/dashboard/profile` (real 2FA, password change, GDPR export/delete, fixed Copy & Close API key button).
-  - Wire `/api/payments/checkout` and `/api/payments/webhook/[gateway]` directly to `src/server/payments/registry.ts` with atomic `$transaction` wallet debits and mandatory cryptographic webhook signature verification.
-- **Milestone Acceptance Criteria**:
-  - Zero `localStorage` business state; orders, invoices, wallet ledger, support tickets, and profile updates persist across sessions in MySQL; webhook requests without valid signatures are rejected (`401`).
+
+### Milestone 4.1 — Dashboard Shell, Sidebar, Topbar & Overview
+- **Scope**: Build `DashboardShell`, `DashboardSidebar` (canonical links, module-gated, live SEO project switcher), `DashboardTopbar` (real user info, notifications, working `Sign out`, `?tab=` deep links), and `/dashboard` overview (`/api/user/overview`). Remove `portal-store.ts`.
+- **Verify**: Zero `localStorage` business state; `/dashboard` loads real user KPIs, recent orders, and notifications from MySQL.
+
+### Milestone 4.2 — Plans, Orders & Order Detail Workflows
+- **Scope**: Build `/dashboard/plans`, `/dashboard/orders`, and `/dashboard/orders/[id]` (real 404 state for unknown/unowned orders, `ProductRequirement` intake, `OrderConversation` messages, and authenticated `POST /api/orders/[id]/cancel-request`).
+- **Verify**: Placing an order, submitting requirements, sending order messages, and requesting cancellation all persist to MySQL with strict ownership checks.
+
+### Milestone 4.3 — Invoices, Wallet & Live Payment Gateways
+- **Scope**: Build `/dashboard/invoices`, `/dashboard/billing/[id]`, and `/dashboard/add-funds` (no pre-payment wallet credit). Wire `/api/payments/checkout` and `/api/payments/webhook/[gateway]` directly to `src/server/payments/registry.ts` with atomic `$transaction` wallet debits and mandatory cryptographic webhook signature verification.
+- **Verify**: Wallet payments debit atomically; webhook requests without valid signatures return `401`; paid invoices activate `Order` and `ClientService`.
+
+### Milestone 4.4 — Website, User Integrations, Support & Affiliates
+- **Scope**: Build `/dashboard/website` (`SiteEditRequest`), `/dashboard/integrations` (`UserIntegration`), `/dashboard/support` (`/api/crm/tickets`), and `/dashboard/affiliate` (user-scoped `/api/affiliates/me`, optional payout details for Wallet Balance, persisted white-label settings).
+- **Verify**: All 4 modules read/write MySQL cleanly with zero hardcoded `acme-commerce.com` or `Alex Morgan` data.
+
+### Milestone 4.5 — Sub-Accounts & 8-Tab Profile Security
+- **Scope**: Build authenticated `/dashboard/sub-accounts` (`SubAccount` CRUD + login/RBAC enforcement) and 8-tab `/dashboard/profile` (respecting `?tab=`, real profile/billing/emailPrefs save, real password change, real 2FA TOTP without fake error masking, working `Copy & Close` API key modal, real GDPR export/delete).
+- **Verify**: Unauthenticated `/api/user/sub-accounts` returns `401`; all 8 profile tabs persist to MySQL.
 
 ---
 
 ## Phase 5 — SMM Panel (PerfectPanel API v2) & Background Queue Workers
-- **Goal**: Deliver a live, automated SMM Panel for both Users and Admins backed by PerfectPanel API v2 and reliable background workers.
-- **Scope**:
-  - Implement `src/server/smm/perfectpanel.ts` (`services`, `add`, `status`, `balance`, `refill`, `cancel` with timeouts, pulling encrypted provider credentials from the Central Integration Hub).
-  - Build User SMM pages (`/dashboard/smm/services`, `/dashboard/smm/new-order` with atomic `$transaction` wallet debit, `/dashboard/smm/orders` with live status sync).
-  - Build Admin SMM pages (`/admin/smm/orders`, `/admin/smm/services`, `/admin/smm/categories`, `/admin/smm/providers` with non-secret settings + Hub link, `/admin/smm/import` with live catalog fetch & margin preview).
-  - Implement `src/server/queue/worker.ts` (with stale-lock reaper) and `src/server/cron/tick.ts` handlers (`smm_dispatch`, `smm.sync` with automatic wallet refund on `CANCELLED`/`REFUNDED`/`PARTIAL`, `mail.send`, `sms.send`, `gdpr_delete`).
-- **Milestone Acceptance Criteria**:
-  - Admin can import services from a PerfectPanel provider; user SMM orders debit wallet atomically, dispatch upstream, sync status, and auto-refund on cancellation/partial completion.
+
+### Milestone 5.1 — PerfectPanel API v2 Client
+- **Scope**: Implement `src/server/smm/perfectpanel.ts` (`POST` form-urlencoded `services`, `add`, `status`, `balance`, `refill`, `cancel` with 10s `AbortController` timeouts, pulling encrypted provider credentials from the Central Integration Hub).
+- **Verify**: Live/mocked PerfectPanel endpoint calls parse responses and handle timeouts/errors cleanly.
+
+### Milestone 5.2 — User SMM Pages (`services`, `new-order`, `orders`)
+- **Scope**: Build `/dashboard/smm/services`, `/dashboard/smm/new-order` (integer quantity validation + atomic `$transaction` wallet debit), and `/dashboard/smm/orders` (live status sync via `/api/smm/orders/sync`).
+- **Verify**: Placing an SMM order atomically debits USD wallet balance and creates a `SmmOrder` + `smm_dispatch` job.
+
+### Milestone 5.3 — Admin SMM Manager (`orders`, `services`, `categories`, `providers`, `import`)
+- **Scope**: Build `/admin/smm/*` wired 100% to Prisma (`SmmProvider`, `SmmService`, `SmmOrder`), with `/admin/smm/providers` managing non-secret settings + Hub link and `/admin/smm/import` fetching live PerfectPanel catalogs with margin markup preview.
+- **Verify**: Admin can import services from a provider, adjust margins, and retry/refund SMM orders.
+
+### Milestone 5.4 — Queue Worker & Cron Tick Handlers
+- **Scope**: Implement `src/server/queue/worker.ts` (with stale-lock reaper for crashed `RUNNING` jobs) and register all handlers in `src/server/cron/tick.ts` (`smm_dispatch`, `smm.sync` with automatic wallet refund on `CANCELLED`/`REFUNDED`/`PARTIAL`, `mail.send`, `sms.send`, `gdpr_delete`).
+- **Verify**: Cron tick processes `smm_dispatch` and `smm.sync` without marking jobs `DEAD`, and refunds wallet on cancelled/partial orders.
 
 ---
 
 ## Phase 6 — OpenSEO Suite (16 Workspace Pages, 10 Tools, Crawler & MCP)
-- **Goal**: Replace all SEO `DEMO_*` fallbacks and `hashString` mocks with a live, OpenSEO-inspired SEO Suite, real site crawler, and authenticated MCP server.
-- **Scope**:
-  - Implement all `/api/seo/*` endpoints (`overview`, `domain`, `research`, `saved-keywords`, `ranks`, `ranks/check`, `audit`, `backlinks`, `local-seo`, `gsc`, `prompt-research`, `prompt-explorer`, `prompt-tracking`, `reports`, `context`, `agent-setup`, `projects/[id]`, `ai-generate`).
-  - Wire `querySeoWaterfall()` (`src/server/seo/providers.ts`) using Central Hub `seo` & `ai` credentials, SHA-256 `SeoResultCache`, and atomic `SeoProviderBudget` enforcement.
-  - Implement real HTTP `seo_audit` crawler populating `SeoAuditPage` and `SeoAuditIssue`, plus `seo.prompt_run` AI visibility worker.
-  - Secure `/api/seo/mcp/[projectId]` with strict SHA-256 `SeoMcpToken` Bearer validation and fix the MCP URL in `agent-setup`.
-  - Wire all 16 `/dashboard/seo/workspace/*` pages, all 10 `/dashboard/seo/*` direct tools, and Admin `/admin/seo/*` pages.
-- **Milestone Acceptance Criteria**:
-  - Zero `404`s across all SEO workspace pages; site audit crawls real pages; `/api/seo/mcp/[projectId]` rejects unauthenticated or invalid Bearer tokens with `401`.
+
+### Milestone 6.1 — Missing SEO Workspace APIs & Waterfall Provider Wiring
+- **Scope**: Implement all `/api/seo/*` endpoints (`overview`, `domain`, `research`, `saved-keywords`, `ranks`, `ranks/check`, `audit`, `backlinks`, `local-seo`, `gsc`, `prompt-research`, `prompt-explorer`, `prompt-tracking`, `reports`, `context`, `agent-setup`, `projects/[id]`, `ai-generate`). Wire `querySeoWaterfall()` using Central Hub `seo` & `ai` credentials, SHA-256 `SeoResultCache`, and atomic `SeoProviderBudget` enforcement.
+- **Verify**: Zero `404`s on `/api/seo/*`; `/api/seo/research` returns live/cached provider data instead of `0`s.
+
+### Milestone 6.2 — Real HTTP Site Crawler & AI Visibility Worker
+- **Scope**: Implement real HTTP `seo_audit` crawler (extracting statusCode, title, meta, H1, wordCount, images, speedMs) populating `SeoAuditPage` and `SeoAuditIssue`, plus `seo.prompt_run` worker querying Central Hub AI providers.
+- **Verify**: Launching a site audit on a URL crawls pages and records real issues in MySQL.
+
+### Milestone 6.3 — Authenticated SEO MCP Server (`/api/seo/mcp/[projectId]`)
+- **Scope**: Secure `/api/seo/mcp/[projectId]` with strict SHA-256 `SeoMcpToken` Bearer validation bound to `projectId` and fix the `/api/seo/mcp/` URL in `agent-setup`.
+- **Verify**: Requests with missing or invalid Bearer tokens return `401`; valid project tokens execute MCP tools/resources.
+
+### Milestone 6.4 — 16 SEO Workspace Pages & 10 Direct SEO Tools
+- **Scope**: Wire all 16 `/dashboard/seo/workspace/*` pages and all 10 `/dashboard/seo/*` direct tools (`health`, `serp`, `competitors`, `ai-visibility`, `citations`, `on-page`, `schema`, `writer`, `briefs`, `meta-studio`) to live APIs (removing all `DEMO_*` and `hashString` mocks).
+- **Verify**: Every SEO page renders real project data and persists user actions in MySQL.
+
+### Milestone 6.5 — Admin SEO Suite (`/admin/seo/*`)
+- **Scope**: Wire `/admin/seo/{health,operations,data-sources,limits,api}` to real `SeoAudit`, `SeoResultCache`, and `SeoProviderBudget` tables, replacing duplicate API key inputs with waterfall/quota controls and Integration Hub links.
+- **Verify**: Admin SEO pages reflect live telemetry and enforce budget caps.
 
 ---
 
 ## Phase 7 — Unified Admin Console, De-Duplicated Settings, Backups & OTA Updates
-- **Goal**: Complete every remaining Admin screen with 100% Prisma persistence, remove all duplicate credential forms outside the Central Integration Hub, and fix Backup/Update security flaws.
-- **Scope**:
-  - Wire Admin Operations (`/admin`, `/admin/reports` with real CSV export, `/admin/incidents`, `/admin/ai/copilot` via `/api/copilotkit`).
-  - Wire CRM & Staff (`/admin/customers`, `/admin/customers/registered` & `[id]` 12-tab Client 360, `/admin/affiliates`, `/admin/customers/kyc`, `/admin/customers/gdpr`, `/admin/staff`, `/admin/staff/roles`).
-  - Wire Products & Billing (`/admin/products*` with `revalidatePath`, `/admin/orders*`, `/admin/services*`, `/admin/checkout` without duplicate keys, `/admin/billing/*`, `/admin/coupons`, `/admin/payments/*`).
-  - Wire Support & CMS (`/admin/inbox`, `/admin/support/*`, `/admin/store*`, `/admin/blog`, `/admin/navigation`, `/admin/media`, `/admin/automation`, `/admin/logs`, `/admin/health`).
-  - De-duplicate `/admin/settings/*` (non-secret operational settings only, strict section allowlist) and secure `/api/admin/backups/*` (MySQL dump in schedules, no plaintext `.env` in unencrypted zips, real restore) & `/api/admin/updates/*` (no path traversal or `execSync` injection).
-- **Milestone Acceptance Criteria**:
-  - Zero duplicate credential fields outside `/admin/integrations`; `__wsAdminStore` completely removed; all Admin CRUD operations persist in MySQL.
+
+### Milestone 7.1 — Admin Operations, Reports, Incidents & Loon Copilot
+- **Scope**: Wire `/admin` overview, `/admin/reports` (real MySQL aggregations + CSV export), `/admin/incidents` (`Incident` CRUD), and `/admin/ai/copilot` (non-secret Loon config + live `/api/copilotkit` drawer).
+- **Verify**: Removing `__wsAdminStore`; Admin overview KPIs and Loon Copilot respond with live DB/AI data.
+
+### Milestone 7.2 — CRM, Clients 360, Affiliates, KYC, GDPR & Staff RBAC
+- **Scope**: Wire `/admin/customers` (Leads CRM), `/admin/customers/registered` & `[id]` (12-tab Client 360 with real wallet/invoice/note/impersonation actions, fixing `+$${amount}` typo), `/admin/affiliates`, `/admin/customers/kyc`, `/admin/customers/gdpr`, `/admin/staff`, and `/admin/staff/roles`.
+- **Verify**: All CRM, KYC, GDPR, and Staff/Role mutations persist in MySQL and enforce RBAC.
+
+### Milestone 7.3 — Products, Orders, Billing & Checkout (Zero In-Memory Store)
+- **Scope**: Wire `/admin/products*` (fixing `custom_` prefix mismatch, `isPopular` toggle, clipped `Set Draft` button, and `revalidatePath` on save), `/admin/orders*`, `/admin/services*`, `/admin/checkout` (no duplicate gateway keys), `/admin/billing/*`, `/admin/coupons`, and `/admin/payments/*`.
+- **Verify**: Product changes immediately update the public storefront; all order/billing data persists across server restarts.
+
+### Milestone 7.4 — Support Inbox, CMS, Automation, Logs & Health
+- **Scope**: Wire `/admin/inbox` (canonical inbox link, fixing `/admin/kb` redirect), `/admin/support/*`, `/admin/store*`, `/admin/blog`, `/admin/navigation`, `/admin/media` (`storage.ts` real uploads), `/admin/automation` (`/api/admin/automation`), `/admin/logs` (`AuditLog`), and `/admin/health` (`/api/health/readiness`).
+- **Verify**: Navigating every Admin sidebar item loads live DB data with zero console errors.
+
+### Milestone 7.5 — De-Duplicated Settings, Secured Backups & OTA Updates
+- **Scope**: Remove all plaintext credential fields from `/admin/settings/*` (strict section allowlist, no path traversal), secure `/api/admin/backups/*` (MySQL dump in schedules, no `.env` in unencrypted zips, real restore), and secure `/api/admin/updates/*` (no path traversal or `execSync` command injection, GitHub token from Integration Hub).
+- **Verify**: Zero duplicate credential fields exist outside `/admin/integrations`; backup/update endpoints reject unauthenticated calls and unsafe paths.
 
 ---
 
 ## Phase 8 — Full-Stack QA, Security Audit Verification & Promotion to `production/`
-- **Goal**: Validate the entire rebuilt application end-to-end and promote a clean, verified build into `production/`.
-- **Scope**:
-  - Run `npx tsc --noEmit`, `npm run lint`, and `npm run build` inside `development/`.
-  - Perform live browser verification on `http://localhost:3100` across Public Frontend, Cart/Checkout, User Dashboard, and Admin Console (verifying zero console errors, zero `404`/`500` responses, visual parity, and responsive layouts).
-  - Verify every security item in `06-BUG-REPORT-AND-MISSING-FEATURES.md` (auth gating, webhook signatures, MCP Bearer validation, path traversal/RCE fixes, module toggles).
-  - Run automated promotion script to output clean, verified build artifacts into `production/` (excluding dev-only files and local secrets) and verify `production/` boots cleanly.
-- **Milestone Acceptance Criteria**:
-  - All automated checks and live browser flows pass; `production/` is ready for GitHub push and live server deployment.
+
+### Milestone 8.1 — Static Analysis, Typecheck & Production Build
+- **Scope**: Inside `development/`, run `npx tsc --noEmit`, `npm run lint`, and `npm run build` and resolve any warnings or errors.
+- **Verify**: Clean zero-error build output.
+
+### Milestone 8.2 — Live Browser E2E & Security Regression Verification
+- **Scope**: Boot `development/` on `http://localhost:3100` and verify Public Frontend, Cart/Checkout, User Dashboard (Orders, Billing, SMM, SEO), and Admin Console (Integration Hub, App & Modules toggle, Products, Settings) in a live browser, plus verify every security fix in `06-BUG-REPORT-AND-MISSING-FEATURES.md`.
+- **Verify**: Zero console errors, zero `404`/`500` network errors, 100% visual parity, and all security gates confirmed.
+
+### Milestone 8.3 — Automated Promotion to `production/`
+- **Scope**: Run the release/promote script to copy only verified production build artifacts (excluding dev-only files and local secrets) into `production/`, and verify `production/` boots cleanly.
+- **Verify**: `production/` is clean, self-contained, and ready to push to GitHub / deploy to the live server.
