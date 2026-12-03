@@ -24,6 +24,8 @@ const PUBLIC_PATHS = [
   "/api/payments/webhook",
   "/api/health",
   "/api/install",
+  "/api/payment-gateways",
+  "/api/kb",
 ];
 
 const ADMIN_API_PREFIX = "/api/admin";
@@ -44,6 +46,7 @@ const LEGACY_SERVICE_REDIRECTS: Record<string, string> = {
   "/android-marketing": "/services/android-marketing",
   "/marketing-analytics": "/services/marketing-analytics",
   "/social-media-marketing": "/services/social-media-marketing",
+  "/pages/social-media-marketing-services": "/services/social-media-marketing",
 };
 
 /**

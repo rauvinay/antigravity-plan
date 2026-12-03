@@ -181,9 +181,9 @@ export default async function Home() {
               <h2 className="text-3xl font-bold">Latest Insights</h2>
               <p className="text-[var(--ws-text-secondary)]">From our blog</p>
             </div>
-            <a href="/blog" className="font-mono-label text-xs text-[var(--ws-brand-lilac-deep)] hover:underline">
+            <Link href="/blog" className="font-mono-label text-xs text-[var(--ws-brand-lilac-deep)] hover:underline">
               View all &rarr;
-            </a>
+            </Link>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
