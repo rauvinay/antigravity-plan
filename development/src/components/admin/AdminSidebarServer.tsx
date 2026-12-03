@@ -6,10 +6,56 @@
  * - Zero duplicate React key collisions
  * - Module-gated: hides nav links for disabled AppModules
  * - Accepts pathname from client wrapper for active state
+ * - 10-domain structure, zero duplicate keys
  */
 
 import * as React from "react";
 import Link from "next/link";
+import {
+  Activity,
+  BarChart2,
+  BarChart3,
+  Bell,
+  Bot,
+  Building,
+  Clock,
+  Copy,
+  CreditCard,
+  FileText,
+  Flag,
+  Globe,
+  Image,
+  Key,
+  LayoutDashboard,
+  List,
+  Mail,
+  Megaphone,
+  Newspaper,
+  Package,
+  Percent,
+  Plug,
+  Puzzle,
+  Rocket,
+  Send,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Store,
+  Ticket,
+  TrendingUp,
+  Users,
+  User,
+  UserCheck,
+  Zap,
+  Settings,
+  ShoppingCart,
+  Badge,
+  Briefcase,
+  Cpu,
+  CheckSquare,
+  BookOpen,
+  GitBranch,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hasPermission } from "@/server/auth/rbac";
 
@@ -23,6 +69,9 @@ interface SidebarItem {
 }
 
 const SIDEBAR_ITEMS: SidebarItem[] = [
+  // ============================================================================
+  // DOMAIN 1: OPERATIONS
+  // ============================================================================
   {
     key: "admin-overview",
     label: "Overview",
@@ -30,25 +79,43 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     icon: LayoutDashboard,
   },
   {
+    key: "admin-analytics",
+    label: "Analytics",
+    href: "/admin/analytics",
+    icon: BarChart2,
+    module: "analytics",
+  },
+  {
+    key: "admin-reports",
+    label: "Reports",
+    href: "/admin/reports",
+    icon: FileText,
+    module: "reports",
+  },
+  {
     key: "admin-incidents",
     label: "Incidents",
     href: "/admin/incidents",
-    icon: Shield,
+    icon: ShieldAlert,
     module: "support_helpdesk",
   },
+
+  // ============================================================================
+  // DOMAIN 2: CUSTOMERS
+  // ============================================================================
   {
-    key: "admin-clients",
-    label: "Clients",
+    key: "admin-customers",
+    label: "Customers",
     href: "/admin/customers",
     icon: Users,
-    module: "support_helpdesk",
-  },
-  {
-    key: "admin-leads",
-    label: "Leads",
-    href: "/admin/customers/leads",
-    icon: Mail,
-    module: "support_helpdesk",
+    module: "crm",
+    items: [
+      { key: "admin-customers-leads", label: "Leads", href: "/admin/customers/leads", icon: Mail, module: "crm" },
+      { key: "admin-customers-registered", label: "Registered", href: "/admin/customers/registered", icon: UserCheck, module: "crm" },
+      { key: "admin-customers-partners", label: "Partners", href: "/admin/customers/partners", icon: Badge, module: "crm" },
+      { key: "admin-customers-kyc", label: "KYC", href: "/admin/customers/kyc", icon: Badge, module: "crm" },
+      { key: "admin-customers-gdpr", label: "GDPR", href: "/admin/customers/gdpr", icon: ShieldCheck, module: "crm" },
+    ],
   },
   {
     key: "admin-affiliates",
@@ -57,6 +124,26 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     icon: TrendingUp,
     module: "affiliates_resellers",
   },
+
+  // ============================================================================
+  // DOMAIN 3: STAFF
+  // ============================================================================
+  {
+    key: "admin-staff",
+    label: "Staff",
+    href: "/admin/staff",
+    icon: User,
+    module: "hr",
+    items: [
+      { key: "admin-staff-departments", label: "Departments", href: "/admin/departments", icon: Building, module: "hr" },
+      { key: "admin-staff-roles", label: "Roles", href: "/admin/staff/roles", icon: Key, module: "hr" },
+      { key: "admin-staff-hiring", label: "Hiring", href: "/admin/staff/hiring", icon: Briefcase, module: "hr" },
+    ],
+  },
+
+  // ============================================================================
+  // DOMAIN 4: PRODUCTS & ORDERS
+  // ============================================================================
   {
     key: "admin-products",
     label: "Products",
@@ -67,7 +154,7 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
       { key: "admin-products-list", label: "All Products", href: "/admin/products", icon: ShoppingCart, module: "products_store" },
       { key: "admin-packages", label: "Packages", href: "/admin/products/packages", icon: CreditCard, module: "products_store" },
       { key: "admin-addons", label: "Addons", href: "/admin/products/addons", icon: Puzzle, module: "products_store" },
-      { key: "admin-categories", label: "Categories", href: "/admin/products/categories", icon: GlobeIcon, module: "products_store" },
+      { key: "admin-categories", label: "Categories", href: "/admin/products/categories", icon: Globe, module: "products_store" },
     ],
   },
   {
@@ -78,30 +165,69 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     module: "products_store",
   },
   {
+    key: "admin-services",
+    label: "Services",
+    href: "/admin/services",
+    icon: Cpu,
+    module: "products_store",
+  },
+  {
+    key: "admin-fulfillment",
+    label: "Fulfillment",
+    href: "/admin/fulfillment",
+    icon: Package,
+    module: "products_store",
+  },
+  {
+    key: "admin-tasks",
+    label: "Tasks",
+    href: "/admin/tasks",
+    icon: CheckSquare,
+    module: "tasks",
+  },
+  {
+    key: "admin-checkout",
+    label: "Checkout",
+    href: "/admin/checkout",
+    icon: CreditCard,
+    module: "billing_wallet",
+  },
+
+  // ============================================================================
+  // DOMAIN 5: BILLING
+  // ============================================================================
+  {
     key: "admin-billing",
     label: "Billing",
     href: "/admin/billing",
     icon: CreditCard,
     module: "billing_wallet",
+    items: [
+      { key: "admin-billing-approvals", label: "Approvals", href: "/admin/billing/approvals", icon: ShieldCheck, module: "billing_wallet" },
+      { key: "admin-coupons", label: "Coupons", href: "/admin/coupons", icon: Ticket, module: "billing_wallet" },
+      { key: "admin-discounts", label: "Discounts", href: "/admin/discounts", icon: Percent, module: "billing_wallet" },
+      { key: "admin-payments", label: "Payments", href: "/admin/payments", icon: CreditCard, module: "billing_wallet" },
+    ],
   },
+
+  // ============================================================================
+  // DOMAIN 6: INTEGRATIONS
+  // ============================================================================
   {
     key: "admin-integrations",
     label: "Integrations",
     href: "/admin/integrations",
-    icon: Puzzle,
+    icon: Plug,
     module: "public_api",
     items: [
-      { key: "admin-integrations-hub", label: "A. Integrations Hub", href: "/admin/integrations", icon: Puzzle, module: "public_api" },
+      { key: "admin-integrations-hub", label: "A. Integrations Hub", href: "/admin/integrations", icon: Plug, module: "public_api" },
       { key: "admin-modules", label: "B. App & Modules", href: "/admin/integrations/modules", icon: Rocket, module: "public_api" },
     ],
   },
-  {
-    key: "admin-smm",
-    label: "SMM Manager",
-    href: "/admin/smm",
-    icon: TrendingUp,
-    module: "smm_panel",
-  },
+
+  // ============================================================================
+  // DOMAIN 7: SEO SUITE
+  // ============================================================================
   {
     key: "admin-seo",
     label: "SEO Suite",
@@ -117,6 +243,49 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
       { key: "admin-seo-logs", label: "Logs", href: "/admin/seo/logs", icon: BarChart3, module: "seo_suite" },
     ],
   },
+
+  // ============================================================================
+  // DOMAIN 8: SUPPORT
+  // ============================================================================
+  {
+    key: "admin-support",
+    label: "Support",
+    href: "/admin/inbox",
+    icon: Mail,
+    module: "support_helpdesk",
+    items: [
+      { key: "admin-inbox", label: "Inbox", href: "/admin/inbox", icon: Mail, module: "support_helpdesk" },
+      { key: "admin-support-tickets", label: "Tickets", href: "/admin/support/tickets", icon: Ticket, module: "support_helpdesk" },
+      { key: "admin-support-canned", label: "Canned Responses", href: "/admin/support/canned", icon: Copy, module: "support_helpdesk" },
+      { key: "admin-support-fields", label: "Fields", href: "/admin/support/fields", icon: Badge, module: "support_helpdesk" },
+      { key: "admin-support-statuses", label: "Statuses", href: "/admin/support/statuses", icon: Flag, module: "support_helpdesk" },
+      { key: "admin-kb", label: "Knowledge Base", href: "/admin/support/kb", icon: BookOpen, module: "knowledge_base" },
+      { key: "admin-announcements", label: "Announcements", href: "/admin/announcements", icon: Megaphone, module: "support_helpdesk" },
+      { key: "admin-mass-mail", label: "Mass Mail", href: "/admin/mass-mail", icon: Send, module: "support_helpdesk" },
+      { key: "admin-bulk-notifications", label: "Bulk Notifications", href: "/admin/support/bulk-notifications", icon: Bell, module: "support_helpdesk" },
+    ],
+  },
+
+  // ============================================================================
+  // DOMAIN 9: STORE
+  // ============================================================================
+  {
+    key: "admin-store",
+    label: "Store",
+    href: "/admin/store",
+    icon: Store,
+    module: "cms",
+    items: [
+      { key: "admin-store-pages", label: "Store Pages", href: "/admin/store/pages", icon: FileText, module: "cms" },
+      { key: "admin-blog", label: "Blog", href: "/admin/blog", icon: Newspaper, module: "cms" },
+      { key: "admin-navigation", label: "Navigation", href: "/admin/navigation", icon: GitBranch, module: "cms" },
+      { key: "admin-media", label: "Media", href: "/admin/media", icon: Image, module: "cms" },
+    ],
+  },
+
+  // ============================================================================
+  // DOMAIN 10: SYSTEM
+  // ============================================================================
   {
     key: "admin-ai-copilot",
     label: "AI Copilot",
@@ -125,18 +294,45 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     module: "ai_copilot",
   },
   {
-    key: "admin-support",
-    label: "Support",
-    href: "/admin/inbox",
-    icon: Mail,
-    module: "support_helpdesk",
+    key: "admin-automations",
+    label: "Automations",
+    href: "/admin/automations",
+    icon: Zap,
+    module: "workflows",
   },
   {
-    key: "admin-kb",
-    label: "Knowledge Base",
-    href: "/admin/support/kb",
-    icon: BookOpenIcon,
-    module: "knowledge_base",
+    key: "admin-cron",
+    label: "Cron",
+    href: "/admin/cron",
+    icon: Clock,
+    module: "scheduler",
+  },
+  {
+    key: "admin-queues",
+    label: "Queues",
+    href: "/admin/queues",
+    icon: List,
+    module: "queue",
+  },
+  {
+    key: "admin-audit-logs",
+    label: "Audit Logs",
+    href: "/admin/audit-logs",
+    icon: FileText,
+    module: "audit",
+  },
+  {
+    key: "admin-logs",
+    label: "Logs",
+    href: "/admin/logs",
+    icon: FileText,
+  },
+  {
+    key: "admin-health",
+    label: "Health",
+    href: "/admin/health",
+    icon: Activity,
+    module: "monitoring",
   },
   {
     key: "admin-settings",
@@ -144,90 +340,14 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     href: "/admin/settings",
     icon: Settings,
     items: [
+      { key: "admin-settings-localization", label: "Localization", href: "/admin/settings/localization", icon: Globe, module: "public_api" },
       { key: "admin-settings-auth", label: "Authentication", href: "/admin/settings/auth", icon: Settings, module: "public_api" },
       { key: "admin-settings-invoicing", label: "Invoicing", href: "/admin/settings/invoicing", icon: CreditCard, module: "billing_wallet" },
       { key: "admin-settings-notifications", label: "Notifications", href: "/admin/settings/notifications", icon: Mail, module: "support_helpdesk" },
       { key: "admin-settings-security", label: "Security", href: "/admin/settings/security", icon: Shield, module: "public_api" },
     ],
   },
-  {
-    key: "admin-logs",
-    label: "Logs",
-    href: "/admin/logs",
-    icon: Mail,
-  },
 ];
-
-function LayoutDashboard() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" ry="1"/><rect x="14" y="3" width="7" height="7" rx="1" ry="1"/><rect x="14" y="14" width="7" height="7" rx="1" ry="1"/><rect x="3" y="14" width="7" height="7" rx="1" ry="1"/></svg>
-  );
-}
-function Shield() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
-  );
-}
-function Users() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-  );
-}
-function Mail() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2"/><polyline points="22,6 12,13 2,6"/></svg>
-  );
-}
-function ShoppingCart() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-  );
-}
-function CreditCard() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-  );
-}
-function BarChart3() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-  );
-}
-function TrendingUp() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
-  );
-}
-function Puzzle() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2c3.31 0 5.83 1.34 7.65 3.16l1.28 1.82c.53.76.78 1.7.78 2.72v3c0 1.02-.25 2-.7 2.88l1.42 2.09c.45.66.67 1.51.67 2.42v1c0 1.5-.93 2.75-2.35 3.18l-2.03.61c-.76.23-1.61.23-2.37 0l-2.03-.61c-1.42-.43-2.35-1.68-2.35-3.18v-1c0-.91.22-1.76.67-2.42l1.42-2.09c.45-.88.7-1.86.7-2.88v-3c0-1.02-.25-2-.7-2.88l1.28-1.82C6.17 3.34 8.69 2 12 2"/></svg>
-  );
-}
-function Rocket() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-2.84 1.32-5.06 4.2-5.64 7.28l.69 4c.17.98.9 1.73 1.82 1.73h4c.98 0 1.73-.9 1.73-1.82l4-4.59c2.94-3.38 5.64-5.92 7.02-7.72"/><path d="M13.5 6c-.83 0-1.5.67-1.5 1.5v3c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-3c0-.83-.67-1.5-1.5-1.5"/><path d="M6.5 6c-.83 0-1.5.67-1.5 1.5v3c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-3c0-.83-.67-1.5-1.5-1.5"/></svg>
-  );
-}
-function GlobeIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-  );
-}
-function BookOpenIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-  );
-}
-function Bot() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
-  );
-}
-function Settings() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.82-.33"/></svg>
-  );
-}
 
 export interface AdminSidebarServerProps {
   pathname: string;
@@ -247,7 +367,6 @@ export async function AdminSidebarServer({
   user,
 }: AdminSidebarServerProps) {
   const role = user?.role ?? "USER";
-  // Filter items by module gating
   const visibleItems: SidebarItem[] = [];
   for (const item of SIDEBAR_ITEMS) {
     if (item.module) {

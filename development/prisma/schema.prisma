@@ -42,6 +42,8 @@ model User {
   apiKeys              UserApiKey[]
   subAccounts          SubAccount[]
   userIntegrations     UserIntegration[]
+  departments          Department[]
+  kycDocuments         KycDocument[]
   cartItems            CartItem[]
   orders               Order[]
   orderConversations   OrderConversation[]
@@ -530,6 +532,7 @@ model Order {
   user           User                 @relation(fields: [userId], references: [id])
   paymentGateway PaymentGateway?      @relation(fields: [paymentGatewayId], references: [id])
   items          OrderItem[]
+  payments       Payment[]
   invoice        Invoice?
   conversations  OrderConversation[]
   requirements   OrderRequirement[]
@@ -1542,4 +1545,250 @@ model Language {
   @@index([isEnabled])
   @@index([isDefault])
   @@map("languages")
+}
+
+// ============================================================================
+// CRM LEADS
+// ============================================================================
+
+model CrmLead {
+  id        String   @id @default(cuid()) @db.Char(255)
+  email     String   @db.VarChar(255)
+  name      String?  @db.VarChar(255)
+  source    String?  @db.VarChar(128)
+  status    String   @default("new") @db.VarChar(32)
+  phone     String?  @db.VarChar(64)
+  company   String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([status])
+  @@index([email])
+  @@index([createdAt])
+  @@map("crm_leads")
+}
+
+// ============================================================================
+// ANNOUNCEMENTS
+// ============================================================================
+
+model Announcement {
+  id        String   @id @default(cuid()) @db.Char(255)
+  title     String   @db.VarChar(255)
+  content   String   @db.Text()
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([isActive])
+  @@index([createdAt])
+  @@map("announcements")
+}
+
+// ============================================================================
+// BACKUP RECORDS
+// ============================================================================
+
+model BackupRecord {
+  id        String   @id @default(cuid()) @db.Char(255)
+  type      String   @default("full") @db.VarChar(32)
+  status    String   @default("pending") @db.VarChar(32)
+  schedule  String?  @db.VarChar(64)
+  path      String?  @db.VarChar(1000)
+  sizeBytes Int?
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+  @@map("backup_records")
+}
+
+// ============================================================================
+// CRON JOBS
+// ============================================================================
+
+model CronJob {
+  id            String   @id @default(cuid()) @db.Char(255)
+  name          String   @db.VarChar(255)
+  cronExpression String  @db.VarChar(64)
+  isActive      Boolean  @default(true)
+  nextRunAt     DateTime? @db.Timestamp(6)
+  lastRunAt     DateTime? @db.Timestamp(6)
+  createdAt     DateTime @default(now()) @db.Timestamp(6)
+  updatedAt     DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([isActive])
+  @@index([nextRunAt])
+  @@map("cron_jobs")
+}
+
+// ============================================================================
+// DEPARTMENTS
+// ============================================================================
+
+model Department {
+  id        String   @id @default(cuid()) @db.Char(255)
+  name      String   @db.VarChar(255)
+  slug      String   @unique @db.VarChar(128)
+  description String? @db.Text()
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  users User[]
+
+  @@index([slug])
+  @@index([isActive])
+  @@map("departments")
+}
+
+// ============================================================================
+// KYC DOCUMENTS
+// ============================================================================
+
+model KycDocument {
+  id           String   @id @default(cuid()) @db.Char(255)
+  userId       String   @db.Char(255)
+  documentType String   @db.VarChar(128)
+  documentNumber String? @db.VarChar(255)
+  status       String   @default("pending") @db.VarChar(32)
+  createdAt    DateTime @default(now()) @db.Timestamp(6)
+  updatedAt    DateTime @updatedAt @db.Timestamp(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("kyc_documents")
+}
+
+// ============================================================================
+// PAYMENTS
+// ============================================================================
+
+model Payment {
+  id         String   @id @default(cuid()) @db.Char(255)
+  orderId    String   @db.Char(255)
+  status     String   @default("pending") @db.VarChar(32)
+  gateway    String   @db.VarChar(64)
+  externalId String?  @db.VarChar(255)
+  createdAt  DateTime @default(now()) @db.Timestamp(6)
+  updatedAt  DateTime @updatedAt @db.Timestamp(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status])
+  @@index([gateway])
+  @@map("payments")
+}
+
+// ============================================================================
+// HIRING PIPELINE
+// ============================================================================
+
+model HiringPipeline {
+  id         String   @id @default(cuid()) @db.Char(255)
+  position   String   @db.VarChar(255)
+  status     String   @default("open") @db.VarChar(32)
+  createdAt  DateTime @default(now()) @db.Timestamp(6)
+  updatedAt  DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("hiring_pipeline")
+}
+
+// ============================================================================
+// PAGES
+// ============================================================================
+
+model Page {
+  id        String   @id @default(cuid()) @db.Char(255)
+  title     String   @db.VarChar(255)
+  slug      String   @unique @db.VarChar(255)
+  content   String   @db.Text()
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([slug])
+  @@index([isActive])
+  @@map("pages")
+}
+
+// ============================================================================
+// CANNED RESPONSES
+// ============================================================================
+
+model CannedResponse {
+  id        String   @id @default(cuid()) @db.Char(255)
+  title     String   @db.VarChar(255)
+  content   String   @db.Text()
+  category  String?  @db.VarChar(128)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([category])
+  @@index([createdAt])
+  @@map("canned_responses")
+}
+
+// ============================================================================
+// SUPPORT FIELDS
+// ============================================================================
+
+model SupportField {
+  id        String   @id @default(cuid()) @db.Char(255)
+  label     String   @db.VarChar(255)
+  type      String   @db.VarChar(64)
+  required  Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([sortOrder])
+  @@map("support_fields")
+}
+
+// ============================================================================
+// UPDATE RECORDS
+// ============================================================================
+
+model UpdateRecord {
+  id        String   @id @default(cuid()) @db.Char(255)
+  version   String   @db.VarChar(64)
+  channel   String   @default("stable") @db.VarChar(32)
+  status    String   @default("pending") @db.VarChar(32)
+  githubTokenConfigured Boolean @default(false)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([status])
+  @@index([channel])
+  @@map("update_records")
+}
+
+// ============================================================================
+// DISCOUNTS
+// ============================================================================
+
+model Discount {
+  id          String   @id @default(cuid()) @db.Char(255)
+  name        String   @db.VarChar(255)
+  type        String   @default("percent") @db.VarChar(32)
+  value       Decimal  @db.Decimal(10, 2)
+  minOrder    Decimal  @default(0.00) @db.Decimal(10, 2)
+  maxUses     Int?
+  usedCount   Int      @default(0)
+  startsAt    DateTime? @db.Timestamp(6)
+  expiresAt   DateTime? @db.Timestamp(6)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([isActive])
+  @@index([createdAt])
+  @@map("discounts")
 }
