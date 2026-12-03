@@ -10,11 +10,12 @@ import LoginForm from "@/components/auth/LoginForm";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const redirect = Array.isArray(searchParams.redirect)
-    ? searchParams.redirect[0]
-    : searchParams.redirect ?? "/dashboard";
+  const resolved = await searchParams;
+  const redirect = Array.isArray(resolved.redirect)
+    ? resolved.redirect[0]
+    : resolved.redirect ?? "/dashboard";
 
   return (
     <div className="bg-[var(--ws-background)] text-[var(--ws-foreground)] min-h-svh">

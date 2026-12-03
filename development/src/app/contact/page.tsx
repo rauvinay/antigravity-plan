@@ -6,13 +6,14 @@
 
 import Link from "next/link";
 
-export default function ContactPage({
+export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const topicParam = Array.isArray(searchParams.topic) ? searchParams.topic[0] : searchParams.topic;
-  const roleParam = Array.isArray(searchParams.role) ? searchParams.role[0] : searchParams.role;
+  const resolved = await searchParams;
+  const topicParam = Array.isArray(resolved.topic) ? resolved.topic[0] : resolved.topic;
+  const roleParam = Array.isArray(resolved.role) ? resolved.role[0] : resolved.role;
 
   const topics = [
     { value: "sales", label: "Sales & Pricing" },

@@ -10,11 +10,12 @@ import Link from "next/link";
 export default async function TalkToAnExpertPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const serviceParam = Array.isArray(searchParams.service) ? searchParams.service[0] : searchParams.service;
-  const tierParam = Array.isArray(searchParams.tier) ? searchParams.tier[0] : searchParams.tier;
-  const refParam = Array.isArray(searchParams.ref) ? searchParams.ref[0] : searchParams.ref;
+  const resolved = await searchParams;
+  const serviceParam = Array.isArray(resolved.service) ? resolved.service[0] : resolved.service;
+  const tierParam = Array.isArray(resolved.tier) ? resolved.tier[0] : resolved.tier;
+  const refParam = Array.isArray(resolved.ref) ? resolved.ref[0] : resolved.ref;
 
   // Fetch suggested service if service param provided
   let suggestedService: { name: string; slug: string } | null = null;
