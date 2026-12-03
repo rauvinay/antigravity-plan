@@ -223,28 +223,35 @@ function Settings() {
 
 export interface AdminSidebarServerProps {
   pathname: string;
+  user?: {
+    id: string;
+    email: string;
+    name: string | null;
+    role: string;
+    status: string;
+    walletBalance: number;
+    currencyCode: string;
+  };
 }
 
 export async function AdminSidebarServer({
   pathname,
+  user,
 }: AdminSidebarServerProps) {
+  const role = user?.role ?? "USER";
   // Filter items by module gating
   const visibleItems: SidebarItem[] = [];
   for (const item of SIDEBAR_ITEMS) {
     if (item.module) {
-      const enabled = await hasPermission(item.module, "read");
+      const enabled = hasPermission(role, item.module, "read");
       if (!enabled) continue;
     }
     const visibleSubItems: SidebarItem[] = item.items
-      ? (await Promise.all(
-          item.items.map(async (sub) => {
-            if (sub.module) {
-              const enabled = await hasPermission(sub.module, "read");
-              if (!enabled) return null;
-            }
-            return sub;
-          }),
-        ).then((r) => r.filter(Boolean)) as SidebarItem[])
+      ? item.items
+          .filter(
+            (sub) => !sub.module || hasPermission(role, sub.module, "read"),
+          )
+          .map((sub) => sub)
       : [];
     visibleItems.push({ ...item, items: visibleSubItems });
   }

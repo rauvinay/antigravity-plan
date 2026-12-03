@@ -55,6 +55,8 @@ model User {
   tickets           SupportTicket[]
   supportMessages   SupportMessage[]
   clientServices    ClientService[]
+  aiConversations   AiConversation[]
+  aiUsageLogs       AiUsageLog[]
 
   @@index([email])
   @@index([status])
@@ -325,6 +327,7 @@ model Currency {
   isActive  Boolean  @default(true)
 
   products Product[]
+  productBundles ProductBundle[]
 
   @@index([code])
   @@index([isActive])
@@ -346,12 +349,14 @@ model Product {
 
   category    Category?   @relation(fields: [categoryId], references: [id])
   currency    Currency    @relation(fields: [currencyId], references: [id])
+  visibility  ProductVisibility?
   packages    ProductPackage[]
   addons      ProductAddon[]
   requirements ProductRequirement[]
   orderItems  OrderItem[]
   cartItems   CartItem[]
   clientServices ClientService[]
+  productBundleItems ProductBundleItem[]
 
   @@index([slug])
   @@index([categoryId])
@@ -375,6 +380,7 @@ model ProductPackage {
   product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   cartItems   CartItem[]
   orderItems  OrderItem[]
+  productBundleItems ProductBundleItem[]
 
   @@index([productId])
   @@index([isActive])

@@ -9,11 +9,15 @@ export const metadata: Metadata = {
 export default async function ServicesPage() {
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
-      where: { isActive: true },
+      where: {
+        isActive: true,
+        visibility: { isHidden: false },
+      },
       orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }],
       include: {
         category: true,
         currency: true,
+        visibility: true,
         packages: {
           where: { isActive: true, isDefault: true },
           orderBy: { sortOrder: "asc" },

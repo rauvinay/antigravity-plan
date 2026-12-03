@@ -61,14 +61,14 @@ export default async function DashboardPage() {
     data = await res.json();
   }
 
-  const topbarUser = data ? {
-    id: data.user.id,
-    name: data.user.name,
-    email: data.user.email,
-    role: data.user.role,
-    walletBalance: data.user.walletBalance,
-    currencyCode: data.user.currencyCode,
-  } : undefined;
+  const topbarUser = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    walletBalance: user.walletBalance,
+    currencyCode: user.currencyCode,
+  };
 
   return (
     <DashboardShell pageTitle="Overview" user={topbarUser}>

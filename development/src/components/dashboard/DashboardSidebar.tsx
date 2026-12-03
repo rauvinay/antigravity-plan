@@ -211,25 +211,31 @@ function Mail() {
 
 export interface DashboardSidebarProps {
   pathname: string;
+  user: {
+    id: string;
+    email: string;
+    name: string | null;
+    role: string;
+    status?: string;
+    walletBalance: number;
+    currencyCode: string;
+  };
 }
 
-export async function DashboardSidebar({ pathname }: DashboardSidebarProps) {
+export function DashboardSidebar({ pathname, user }: DashboardSidebarProps) {
   const visibleItems: SidebarItem[] = [];
   for (const item of SIDEBAR_ITEMS) {
     if (item.module) {
-      const enabled = await hasPermission(item.module, "read");
+      const enabled = hasPermission(user.role, item.module, "read");
       if (!enabled) continue;
     }
     const visibleSubItems: SidebarItem[] = item.items
-      ? (await Promise.all(
-          item.items.map(async (sub) => {
-            if (sub.module) {
-              const enabled = await hasPermission(sub.module, "read");
-              if (!enabled) return null;
-            }
-            return sub;
-          }),
-        ).then((r) => r.filter(Boolean)) as SidebarItem[])
+      ? item.items
+          .filter(
+            (sub) =>
+              !sub.module || hasPermission(user.role, sub.module, "read"),
+          )
+          .map((sub) => sub)
       : [];
     visibleItems.push({ ...item, items: visibleSubItems });
   }

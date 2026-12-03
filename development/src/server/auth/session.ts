@@ -29,7 +29,6 @@ export interface SessionUser {
  * or null if the session is missing, expired, or the user is SUSPENDED/BANNED.
  */
 export async function validateSession(tokenHash: string): Promise<SessionUser | null> {
-  "use server";
   if (!tokenHash) return null;
 
   const session = await prisma.session.findUnique({

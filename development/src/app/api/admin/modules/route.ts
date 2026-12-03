@@ -10,7 +10,7 @@
 
 import { NextResponse } from "next/server";
 
-import { requireAuth, requirePermission } from "@/server/auth/rbac";
+import { requireAuth, requirePermission } from "@/server/auth/rbac-server";
 import { prisma } from "@/server/prisma";
 
 export async function GET(_req: Request): Promise<NextResponse> {

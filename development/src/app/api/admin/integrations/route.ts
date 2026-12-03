@@ -10,7 +10,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { requireAuth } from "@/server/auth/rbac";
+import { requireAuth } from "@/server/auth/rbac-server";
 
 import { prisma } from "@/server/prisma";
 import { encryptConfig } from "@/server/integrations/vault";

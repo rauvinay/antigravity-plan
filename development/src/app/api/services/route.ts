@@ -11,11 +11,15 @@ import { prisma } from "@/server/prisma";
 
 export async function GET(): Promise<NextResponse> {
   const products = await prisma.product.findMany({
-    where: { isActive: true },
+    where: {
+      isActive: true,
+      visibility: { isHidden: false },
+    },
     orderBy: { sortOrder: "asc" },
     include: {
       category: true,
       currency: true,
+      visibility: true,
       packages: {
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },

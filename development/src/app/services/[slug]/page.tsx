@@ -29,10 +29,11 @@ export default async function ServiceDetailPage({
   const { slug } = await params;
 
   const product = await prisma.product.findUnique({
-    where: { slug, isActive: true },
+    where: { slug, isActive: true, visibility: { isHidden: false } },
     include: {
       category: true,
       currency: true,
+      visibility: true,
       packages: {
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },

@@ -18,11 +18,12 @@ import DashboardTopbar from "./DashboardTopbar";
 
 interface DashboardShellProps {
   pageTitle: string;
-  user?: {
+  user: {
     id: string;
     name: string | null;
     email: string;
     role: string;
+    status?: string;
     walletBalance: number;
     currencyCode: string;
   };
@@ -54,7 +55,7 @@ export default function DashboardShell({
             </span>
           </Link>
         </div>
-        <DashboardSidebar pathname={pathname} />
+        <DashboardSidebar pathname={pathname} user={user} />
       </aside>
 
       {/* Main content area */}
