@@ -30,6 +30,7 @@
 ### Milestone 1.2 — Exact CSS Tokens & Typography
 - **Reference Docs**:
   - [01-EXACT-UI-UX-DESIGN-SYSTEM.md](./01-EXACT-UI-UX-DESIGN-SYSTEM.md) → *Section 1 (Typography)*, *Section 2 (Color Tokens)*, *Section 3 (Surfaces, Radii, Shadows & Animations)*
+  - [08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md](./08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md) → *Section 1 (Exact `src/app/globals.css`)*
 - **Scope**: Implement `src/app/globals.css` and `src/app/layout.tsx` with 100% exact Marketing (`#fcfbf7`, `#14232b`, `#5b62d4`, `#85ecce`, `.glass-pill`, `.surface-card`, `.bg-copilot-gradient`, `.bg-dark-enterprise`) and Workspace Light/Dark (`#ededf5`, `#5966c8`, `#23d5a2`, `#7480f1`) tokens, `Plus Jakarta Sans` + `Spline Sans Mono`, and `.cpki-btn-danger`.
 - **Verify**: Light and dark theme CSS variables resolve cleanly with zero missing CSS classes.
 
@@ -43,6 +44,7 @@
 ### Milestone 1.4 — Full MySQL Prisma Schema & Database Seed
 - **Reference Docs**:
   - [05-DATABASE-AND-API-ARCHITECTURE.md](./05-DATABASE-AND-API-ARCHITECTURE.md) → *Section 1 (Prisma Schema Additions & Updates)*, *Section 4 (Legacy Mock Data Replacement Map)*
+  - [08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md](./08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md) → *Section 2 (Exact `prisma/schema.prisma`)*, *Section 3 (14-Service Catalog Seed)*, *Section 4 (Blog Posts Seed)*
   - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Mandate #1)*
 - **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule`, `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`), push schema to MySQL, and write `prisma/seed.ts` (roles, permissions, currencies, gateways, default modules, navigation items, initial products, demo users).
 - **Verify**: `npx prisma validate`, `npx prisma db push`, and `npx prisma db seed` succeed with zero errors.
