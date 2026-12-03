@@ -19,9 +19,18 @@
     - `/admin/staff` (staff accounts) vs `/admin/staff/roles` (RBAC permissions matrix) vs `/admin/departments` (`Department` CRUD)
     - `/admin/coupons` (promo codes) vs `/admin/discounts` (automatic/tier discount rules)
     - *(If any two legacy menu items are true synonyms, consolidate to one clean menu item rather than keeping duplicate links.)*
+  - **Clean 10-Domain Sidebar Structure**: Organize `AdminSidebar` into 10 non-overlapping domains (with `SMM Management` and `SEO Management` gated by `App & Modules`):
+    1. **Overview**: Dashboard, Analytics, Incidents & Status, Reports
+    2. **Clients & Users**: Customers CRM, Registered Users (`role: USER` only), Leads, Affiliates, Partners / Resellers, GDPR Queue, KYC Queue
+    3. **Orders & Services**: Orders, Create Order, Cancellation Requests, Abandoned Checkouts, Fulfillment Queue, Products, Create Product, Categories, Requirements, Add-ons, Bundles, Active Services, Service Transfers, Upgrades / Downgrades, Checkout Settings
+    4. **Billing & Finance**: Invoices, Create Invoice, Subscriptions, Cash & Vault Ledger, Coupons, Discounts, Payment Transactions, Payment Links, Tax & Reconciliation
+    5. **SMM Management** *(gated by `smm_panel`)*: Orders Queue, Service Manager, Categories, Providers & APIs, Import Services
+    6. **SEO Management** *(gated by `seo_suite`)*: System Health, Tool Data Sources, Limits & Entitlements, Cache & Processing, Budgets/Queues/Usage, Request & Change Logs
+    7. **Support & Helpdesk** *(gated by `support_helpdesk`)*: Support Tickets, Customer Inbox, Predefined Replies, Custom Ticket Fields, Custom Ticket Statuses, Knowledge Base
+    8. **Communications & Content**: Email Templates, Mass Mail, Announcements, Bulk Notifications, Pages, Blog, Navigation Builder, Media Library
+    9. **Integrations & API**: `A. Integrations` (10 category sub-pages w/ `Active` & `All Modules` tabs, SMM exempted), `B. App & Modules` (Master System Toggles), API Keys & Webhooks
+    10. **System & Maintenance**: Platform Settings (11 engines), Staff & Departments, Roles & Privileges, Hiring & Applications, Audit Logs, System Logs, Security & Access, Backup & Recovery, System Updates, Workflows & Automation, Cron Jobs, Queue Manager, System & Provider Health, AI Copilot
   - **No Orphaned Pages**: Every existing page in Admin, User Dashboard, and Public Frontend **must** have a visible navigation link in its respective Sidebar / Navbar whenever its parent module is enabled in `B. App & Modules` (and be hidden when disabled).
-  - Add dedicated **SMM Management** section in `AdminSidebar` (gated by `smm_panel`): `Orders Queue` (`/admin/smm/orders`), `Service Manager` (`/admin/smm/services`), `Categories` (`/admin/smm/categories`), `Providers & APIs` (`/admin/smm/providers`), `Import Services & Pricing` (`/admin/smm/import`).
-  - Add dedicated **SEO Management** section in `AdminSidebar` (gated by `seo_suite`): `System Health` (`/admin/seo/health`), `Tool Data Sources` (`/admin/seo/data-sources`), `Limits & Entitlements` (`/admin/seo/limits`), `Cache & Processing` (`/admin/seo/cache`), `Budgets, Queues & Usage` (`/admin/seo/budgets`), `Request & Change Logs` (`/admin/seo/logs`).
   - Eliminate all **duplicate React `key={item.href}`** collisions (`/admin/integrations`, `/admin/api-keys`, `/admin/settings/auth`, `/admin/settings/invoicing`, `/admin/settings/notifications`, `/admin/announcements`, `/admin/logs`, `/admin/products/addons`).
   - Fix misplaced links (`Domains & Servers` and `Provisioning` pointing to `dataforseo`/`stripe`).
   - Fix `/admin/kb` redirect (point to `/admin/support/kb`, not `/admin/store/pages`).
@@ -87,9 +96,11 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 ### 3.2 Clients, Leads, Affiliates, KYC, GDPR & Staff
 - **`/admin/customers` & `/admin/customers/leads`**: Real `Lead` CRUD (`GET/POST/PATCH /api/crm/leads`), stage transitions (`NEW -> CONTACTED -> QUALIFIED -> CONVERTED -> LOST`), and `"Convert to Client"` creating a `User` + welcome email.
 - **`/admin/customers/registered` & `/admin/customers/registered/[id]`**:
-  - List: `GET /api/admin/customers` (real `User` rows, `BalanceMovement` sum, `Order` count, `supportPin`, `trustScore`, `status`).
-  - Detail `[id]` (12 tabs): Fetches `GET /api/admin/customers/[id]` (never hardcoded `MOCK_CLIENT`), enables Profile editing (`PATCH /api/admin/customers/[id]`), real Wallet Credit/Debit (`BalanceMovement`), Create Invoice, Notes, Audit Logs, 2FA Reset, and real Admin Impersonation (`POST /api/admin/impersonate` verified by `session.ts`). Fix `+$${amount}` double-dollar typo.
-- **`/admin/affiliates` (`/admin/customers/partners` merged/redirected)**: Real Prisma `AffiliatePartner`, `AffiliatePayout`, and `ReferralOrder` tables.
+  - List: `GET /api/admin/customers` — **strictly filters `role: "USER"`** so internal `ADMIN`/`STAFF` accounts never appear in the Customer Registered Users registry (staff live exclusively in `/admin/staff`). Displays `BalanceMovement` sum, `Order` count, `supportPin`, `trustScore`, `status`.
+  - Detail `[id]` (**12-Tab Client 360**): Fetches `GET /api/admin/customers/[id]` (never hardcoded `MOCK_CLIENT`), with all 12 tabs: `Summary` (KPIs, Wallet Credit/Debit, Quick Actions, Login as Client w/ 6-digit Support PIN modal for `STAFF`), `Profile` (editable + persisted), `Users` (`SubAccount`s), `Contacts`, `Products/Services` (`ClientService`s), `Billable Items`, `Invoices` (history + Create Invoice), `Transactions` (`BalanceMovement` + `PaymentEvent`, fixing `+$${amount}` double-dollar typo), `Tickets`, `Emails`, `Notes` (staff notes + Add Note), and `Log` (`AuditLog` trail).
+- **`/admin/affiliates` vs `/admin/customers/partners` (Separate Registries)**:
+  - `/admin/affiliates`: Referral links, holding periods, commission payouts, and self-referral fraud checks (`AffiliatePartner`, `AffiliatePayout`, `ReferralOrder`).
+  - `/admin/customers/partners`: Reseller wholesale pricing tiers, custom reseller pricing, and partner wallets.
 - **`/admin/customers/kyc`**: Wired to `GET/PATCH /api/crm/kyc` (`KycDocument` + `User.kycStatus`).
 - **`/admin/customers/gdpr`**: Wired to `GET/POST /api/crm/gdpr` + `gdpr_delete` worker (real user export & anonymization/deletion).
 - **`/admin/staff` & `/admin/staff/roles`**: Wired to `GET/POST/PATCH /api/admin/staff` and `Role` / `RolePermission` matrix CRUD.
@@ -101,12 +112,14 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
   - Fix `custom_` vs `custom_req_` ID prefix mismatch in `products/[id]`, auto-clear other tiers when toggling `isPopular`, fix clipped `"Set Draft"` action button, and trigger Next.js `revalidatePath("/services")` + `revalidatePath("/services/[slug]")` on save so public storefront updates immediately.
 - **`/admin/orders`, `orders/new`, `orders/[id]`, `orders/cancellations`, `orders/abandoned-checkouts`**:
   - All wired to Prisma `Order`, `OrderItem`, `OrderConversation`, `CancellationRequest`, `CartSession` (abandoned).
+- **`/admin/fulfillment`** (*Department Work Execution Board*): Paid orders awaiting assignment, department-based queues, staff workload balancing, milestone task checklists, SLA deadlines, delivery submission, and customer QA approval.
   - `/admin/services`, `transfers`, `updowngrades`: Wired to `ClientService` with real proration calculation.
 - **`/admin/checkout` & `/admin/payment-gateways`**:
   - Manages checkout UX settings (guest checkout, tax display, invoice auto-generation) and gateway enablement/fees/min-max/country rules (`db.paymentGateway`), **without** duplicate API key/secret fields (links to Integration Hub).
   - Fix custom gateway `.zip` upload to send `multipart/form-data` (verified by `ADMIN`, no unsafe `vm` execution).
-- **`/admin/billing/invoices`, `invoices/new`, `subscriptions`, `cash`, `coupons`, `payments/*`**:
+- **`/admin/billing/invoices`, `invoices/new`, `subscriptions`, `cash`, `coupons`, `discounts`, `payments/*`**:
   - All wired to Prisma `Invoice`, `InvoiceItem`, `ClientService`, `CashVault`, `Coupon`, `PaymentEvent`.
+  - **Financial Approval Thresholds**: Configurable refund and manual wallet adjustment limits (operations above threshold require `ADMIN` / `Finance Manager` approval and record an immutable `AuditLog` + `CashVault` entry).
 
 ### 3.4 SMM Manager (`/admin/smm/*`) & SEO Suite (`/admin/seo/*`)
 - **`/admin/smm/*`**:
@@ -128,6 +141,9 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 - **`/admin/support/{tickets,kb,canned,fields,statuses,bulk-notifications}`**: Wired to Prisma `Ticket`, `KnowledgeBase`, `PredefinedReply`, `Setting`, `Notification`.
 - **`/admin/store`, `store/pages`, `blog`, `navigation`, `media`**: Wired to `Setting`, `Page`, `BlogPost`, `NavigationItem`, `Media` + `storage.ts` (real file uploads).
 - **`/admin/automation`**: Wired to `GET/POST /api/admin/automation` (`JobQueue` + `cron/tick` trigger + dead-letter retry).
-- **`/admin/logs` & `/admin/health`**: Wired to `AuditLog` and `GET /api/health/readiness` (real DB, storage, queue, and integration status).
+- **`/admin/audit-logs` & `/admin/logs` (Single Audit Engine, Filtered Views)**:
+  - `/admin/audit-logs`: `AuditLog` filtered for staff activity, impersonation, role changes, financial approvals, and security events.
+  - `/admin/logs`: System, email, and webhook delivery logs.
+- **`/admin/health`**: Wired to `GET /api/health/readiness` (real DB, storage, queue, and integration status).
 - **`/admin/settings/*`**: Remove all plaintext credential fields (`auth` secrets, `notifications` SMTP/API keys, `security` Turnstile secret, `developer` Master API key); keep only non-secret operational settings, protected by `requireAuth(["ADMIN"])` and strict section allowlist (no path traversal).
 - **`/admin/maintenance/backups` & `updates`**: Protected by `requireAuth(["ADMIN"])`, fix SQLite `dev.db` reference in scheduled backups to use MySQL `dumpDatabaseToSql()`, implement real DB restore, fix path traversal & command injection in `updates/upload`, and pull GitHub/S3 tokens from Central Integration Hub.

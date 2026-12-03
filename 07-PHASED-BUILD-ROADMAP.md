@@ -73,7 +73,7 @@
   - [01-EXACT-UI-UX-DESIGN-SYSTEM.md](./01-EXACT-UI-UX-DESIGN-SYSTEM.md) → *Section 4 (Workspace Shell Geometry)*
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 1 (Admin Shell, Sidebar & Topbar)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Duplicate React Keys & Collapsed Sidebar)*
-- **Scope**: Build `AdminShell`, `AdminSidebar` (docked 244px desktop rail, zero duplicate React keys, **1-to-1 Menu-to-Dedicated-Page Rule**: every menu item routes to its own dedicated page—no lazy redirects like `analytics`→`reports` or `mass-mail`→`notifications`, module-gated, **Zero Orphaned Pages**: includes dedicated **SMM Management** and **SEO Management** sections gated by `smm_panel` / `seo_suite`, plus `/admin/inbox`, `/admin/store`, `/admin/workspace-manager`), and `AdminTopbar` (live counts, Command Palette `⌘K`, dynamic `Ask {aiName}` drawer hook, real user profile).
+- **Scope**: Build `AdminShell`, `AdminSidebar` (docked 244px desktop rail, zero duplicate React keys, **Clean 10-Domain Sidebar Structure**, **1-to-1 Menu-to-Dedicated-Page Rule**: every menu item routes to its own dedicated page—no lazy redirects like `analytics`→`reports` or `mass-mail`→`notifications`, module-gated, **Zero Orphaned Pages**: includes dedicated **SMM Management** and **SEO Management** sections gated by `smm_panel` / `seo_suite`, plus `/admin/inbox`, `/admin/store`, `/admin/workspace-manager`), and `AdminTopbar` (live counts, Command Palette `⌘K`, dynamic `Ask {aiName}` drawer hook, real user profile).
 - **Verify**: `/admin` layout renders with zero React key console errors and respects active session + module visibility.
 
 ### Milestone 2.4 — Central Integration Hub (`A. Integrations`) & App Toggles (`B. App & Modules`)
@@ -252,14 +252,14 @@
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.2 (Clients, Leads, Affiliates, KYC, GDPR & Staff)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Client 360 & Unused RBAC)*
-- **Scope**: Wire `/admin/customers` (Leads CRM), `/admin/customers/registered` & `[id]` (12-tab Client 360 with real wallet/invoice/note/impersonation actions, fixing `+$${amount}` typo), `/admin/affiliates`, `/admin/customers/kyc`, `/admin/customers/gdpr`, `/admin/staff`, and `/admin/staff/roles`.
+- **Scope**: Wire `/admin/customers` (Leads CRM), `/admin/customers/registered` (`role: USER` only — isolated from `/admin/staff`) & `[id]` (**12-tab Client 360**: `Summary`, `Profile`, `Users`, `Contacts`, `Products/Services`, `Billable Items`, `Invoices`, `Transactions`, `Tickets`, `Emails`, `Notes`, `Log` + Support PIN impersonation + fixing `+$${amount}` typo), `/admin/affiliates` (separate from `/admin/customers/partners` resellers), `/admin/customers/kyc`, `/admin/customers/gdpr`, `/admin/staff`, `/admin/departments`, and `/admin/staff/roles`.
 - **Verify**: All CRM, KYC, GDPR, and Staff/Role mutations persist in MySQL and enforce RBAC.
 
 ### Milestone 7.3 — Products, Orders, Billing & Checkout (Zero In-Memory Store)
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.3 (Products, Services, Orders, Billing & Checkout)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Clipped Set Draft Button & Products Prefix Bug)*
-- **Scope**: Wire `/admin/products*` (fixing `custom_` prefix mismatch, `isPopular` toggle, clipped `Set Draft` button, and `revalidatePath` on save), `/admin/orders*`, `/admin/services*`, `/admin/checkout` (no duplicate gateway keys), `/admin/billing/*`, `/admin/coupons`, and `/admin/payments/*`.
+- **Scope**: Wire `/admin/products*` (fixing `custom_` prefix mismatch, `isPopular` toggle, clipped `Set Draft` button, `ProductVisibility` direct links, `ProductBundle`, and `revalidatePath` on save), `/admin/orders*`, `/admin/fulfillment` (department work execution board w/ checklists & SLA), `/admin/services*`, `/admin/checkout` (no duplicate gateway keys), `/admin/billing/*` (with configurable Financial Approval Thresholds), `/admin/coupons`, `/admin/discounts`, and `/admin/payments/*`.
 - **Verify**: Product changes immediately update the public storefront; all order/billing data persists across server restarts.
 
 ### Milestone 7.4 — Support Inbox, CMS, Automation, Logs & Health
