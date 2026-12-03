@@ -35,6 +35,9 @@ Keep all 62 existing models and 31 enums, and add/update the following for 100% 
    - `InternalProject`, `InternalTask`, `TaskTimeLog`: Internal project boards, tasks/subtasks, staff assignments, and time tracking.
    - `FinancialApprovalRequest`: Dual-authorization queue for refunds, expenses, and manual ledger adjustments (`requestedBy`, `approvedBy`, `amountCents`, `status`, `reason`).
    - Extend `AppModule` with `betaOnly`, `rolloutPercent` (`0–100`), `maintenanceMode`, and `ClientService` with `trialEndsAt`.
+10. **Dynamic Localization (`Language`) & Auto-Sync Currencies**:
+    - `Language` (`languages`): `code` (unique, e.g., `"en"`, `"es"`, `"ar"`), `name`, `nativeName`, `rtl` (`Boolean`), `enabled` (`Boolean`), `isDefault` (`Boolean`), `translationsJson` (`Json`), `updatedAt`.
+    - Register `currency.sync` in `cron/tick.ts` to auto-refresh `Currency.exchangeRateToUsd` for all non-locked currencies, and expose `GET /api/localization/public` returning enabled `Currency` + `Language` lists for all Topbars.
 
 ---
 

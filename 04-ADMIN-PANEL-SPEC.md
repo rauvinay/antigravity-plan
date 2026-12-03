@@ -148,4 +148,7 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
   - `/admin/logs`: System, email, and webhook delivery logs.
 - **`/admin/health`**: Wired to `GET /api/health/readiness` (real DB, storage, queue, and integration status).
 - **`/admin/settings/*`**: Remove all plaintext credential fields (`auth` secrets, `notifications` SMTP/API keys, `security` Turnstile secret, `developer` Master API key); keep only non-secret operational settings, protected by `requireAuth(["ADMIN"])` and strict section allowlist (no path traversal).
+  - **Localization & Currency (`/admin/settings/localization`)**:
+    - **Currencies (`Currency`)**: Add, edit, enable/disable, and remove any ISO-4217 currency (no fixed 3–4 limit), with a **Sync Exchange Rates** button + scheduled `currency.sync` cron job that auto-updates `exchangeRateToUsd` from a live FX feed (plus optional manual rate lock).
+    - **Languages & Auto Importer (`Language`)**: Enable/disable any language dynamically, plus an **Auto Language Importer** that generates/imports a full UI dictionary from the base English strings (via JSON upload or Central Hub AI translation) so any new language works across Public, Dashboard, and Admin Topbars immediately.
 - **`/admin/maintenance/backups` & `updates`**: Protected by `requireAuth(["ADMIN"])`, fix SQLite `dev.db` reference in scheduled backups to use MySQL `dumpDatabaseToSql()`, implement real DB restore, fix path traversal & command injection in `updates/upload`, and pull GitHub/S3 tokens from Central Integration Hub.

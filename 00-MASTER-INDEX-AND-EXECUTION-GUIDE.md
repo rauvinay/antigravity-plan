@@ -76,7 +76,7 @@
 - **NO** independently running frontend/backend servers (must be one unified Next.js App Router app).
 - **NO** hardcoded production port — the server entrypoint (`server.js` / `app.js`) **must** bind to `process.env.PORT` for CloudLinux Passenger / LiteSpeed `Setup Node.js App` single-listener startup.
 - **NO** floating-point arithmetic for financial amounts — use integer `BigInt` cents or `Decimal` everywhere (orders, invoices, wallet ledger, taxes, discounts, proration, currency conversion), and **persist `exchangeRateToUsd` snapshots** on every `Order` and `Invoice` so historical rates are never lost.
-- **Multi-Language (`i18n`) & Extensibility**: Wire the Topbar `EN | DE | ES | FR` selector to real dictionary-based UI/CMS translations (no no-op switcher), and follow the `AppModule` + `ModuleGuard` + `IntegrationIcon` registry contract so new modules plug in without rewriting existing ones.
+- **Dynamic Multi-Language (`i18n`) & Multi-Currency**: Do NOT hardcode 3–4 currencies or languages. Both `Currency` (add/remove any ISO currency + auto exchange-rate sync) and `Language` (auto language importer + enable/disable toggles) must be 100% DB-driven so Topbar switchers load only enabled currencies/languages dynamically. Follow the `AppModule` + `ModuleGuard` + `IntegrationIcon` registry contract for extensibility.
 - **NO** requirement for Docker.
 - **NO** requirement for Redis (use MySQL `JobQueue` and `SeoResultCache` tables instead).
 - **NO** requirement for PostgreSQL.

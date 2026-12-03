@@ -47,7 +47,7 @@
   - [08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md](./08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md) → *Section 2 (Exact `prisma/schema.prisma`)*, *Section 3 (14-Service Catalog Seed)*, *Section 4 (Blog Posts Seed)*
   - [09-COPILOTKIT-AI-SPEC.md](./09-COPILOTKIT-AI-SPEC.md) → *Section 3 (`AiConversation`, `AiMessage`, `AiUsageLog` Schema)*
   - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Mandate #1)*
-- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule` [with beta/rollout/maintenance flags], `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`, `AiConversation`, `AiMessage`, `AiUsageLog`, `ProductBundle*`, `SeoPlanEntitlement`, `SeoUserCreditBalance`, `SeoReportTemplate`, `SeoRequestLog`, `SeoProjectIntegration`, `WorkflowRule`, `WorkflowRun`, `InternalProject`, `InternalTask`, `TaskTimeLog`, `FinancialApprovalRequest`, plus `exchangeRateToUsd` snapshots on `Order`/`Invoice` and `trialEndsAt` on `ClientService`), push schema to MySQL, and write `prisma/seed.ts`.
+- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule` [with beta/rollout/maintenance flags], `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`, `AiConversation`, `AiMessage`, `AiUsageLog`, `ProductBundle*`, `SeoPlanEntitlement`, `SeoUserCreditBalance`, `SeoReportTemplate`, `SeoRequestLog`, `SeoProjectIntegration`, `WorkflowRule`, `WorkflowRun`, `InternalProject`, `InternalTask`, `TaskTimeLog`, `FinancialApprovalRequest`, `Language`, plus `exchangeRateToUsd` snapshots on `Order`/`Invoice` and `trialEndsAt` on `ClientService`), push schema to MySQL, and write `prisma/seed.ts`.
 - **Verify**: `npx prisma validate`, `npx prisma db push`, and `npx prisma db seed` succeed with zero errors.
 
 ---
@@ -273,7 +273,7 @@
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.5 (Settings, Backups & Updates)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 1 (S2, S3, S11)*
-- **Scope**: Remove all plaintext credential fields from `/admin/settings/*` (strict section allowlist, no path traversal), secure `/api/admin/backups/*` (MySQL dump in schedules, no `.env` in unencrypted zips, real restore), and secure `/api/admin/updates/*` (no path traversal or `execSync` command injection, GitHub token from Integration Hub).
+- **Scope**: Remove all plaintext credential fields from `/admin/settings/*` (strict section allowlist, no path traversal), build `/admin/settings/localization` with **Dynamic Currency CRUD + Auto Exchange-Rate Sync (`currency.sync`)** and **Dynamic Language Manager + Auto Language Importer (enable/disable)**, secure `/api/admin/backups/*` (MySQL dump in schedules, no `.env` in unencrypted zips, real restore), and secure `/api/admin/updates/*` (no path traversal or `execSync` command injection, GitHub token from Integration Hub).
 - **Verify**: Zero duplicate credential fields exist outside `/admin/integrations`; backup/update endpoints reject unauthenticated calls and unsafe paths.
 
 ---
