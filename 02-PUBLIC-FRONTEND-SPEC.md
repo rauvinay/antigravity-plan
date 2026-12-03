@@ -43,7 +43,8 @@
   9. **Final CTA**.
 
 ### 2.2 Services Catalog (`/services`)
-- **UI**: Header + category filter pills (`All` + dynamic `Category` list) + live search input + 3-column grid of active `Product` cards with starting price (formatted in active currency).
+- **UI**: Header + category filter pills (`All` + dynamic `Category` list) + live search input + 3-column grid of active **`PUBLIC`** `Product` cards (plus active `ProductBundle` cards) with starting price (formatted in active currency).
+- **Hidden Products & Direct Order Links**: Products marked `HIDDEN` or `DIRECT_LINK` do **not** appear in `/services` or `/pricing` browsing, but remain directly purchasable via their admin-generated `/checkout?product=...` link (still enforcing full auth, pricing validation, and `ProductRequirement` intake).
 - **Action**: `View Details` -> `/services/[slug]`; `Get Started` -> adds default tier to cart & routes to `/checkout` (if logged in) or `/checkout` inline auth step.
 
 ### 2.3 Dynamic Service / Product Detail (`/services/[slug]` + Legacy Redirects)

@@ -23,8 +23,8 @@
 
 ### Milestone 1.1 — Repository & Project Initialization (`development/` & `production/`)
 - **Reference Docs**:
-  - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Architectural Mandates #2)*, *Section 3 (Target Tech Stack)*, *Section 4 (Environment Variables)*
-- **Scope**: Create top-level `development/` (active codebase) and `production/` (clean release target) directories; initialize Next.js 15 (App Router, TypeScript strict), Tailwind CSS v4, and Prisma inside `development/`; configure `.env` template.
+  - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Architectural Mandates #2)*, *Section 3 (Target Tech Stack & cPanel `process.env.PORT` Single-Listener Rules)*, *Section 4 (Environment Variables)*
+- **Scope**: Create top-level `development/` (active codebase) and `production/` (clean release target) directories; initialize Next.js 15 (App Router, TypeScript strict) + Tailwind CSS v4 + Prisma + single-listener `server.js`/`app.js` binding to `process.env.PORT` inside `development/`; configure `.env` template.
 - **Verify**: `development/` boots with `npm run dev` and `npx tsc --noEmit` passes.
 
 ### Milestone 1.2 — Exact CSS Tokens & Typography
@@ -45,8 +45,9 @@
 - **Reference Docs**:
   - [05-DATABASE-AND-API-ARCHITECTURE.md](./05-DATABASE-AND-API-ARCHITECTURE.md) → *Section 1 (Prisma Schema Additions & Updates)*, *Section 4 (Legacy Mock Data Replacement Map)*
   - [08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md](./08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md) → *Section 2 (Exact `prisma/schema.prisma`)*, *Section 3 (14-Service Catalog Seed)*, *Section 4 (Blog Posts Seed)*
+  - [09-COPILOTKIT-AI-SPEC.md](./09-COPILOTKIT-AI-SPEC.md) → *Section 3 (`AiConversation`, `AiMessage`, `AiUsageLog` Schema)*
   - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Mandate #1)*
-- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule`, `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`), push schema to MySQL, and write `prisma/seed.ts` (roles, permissions, currencies, gateways, default modules, navigation items, initial products, demo users).
+- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule`, `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`, `AiConversation`, `AiMessage`, `AiUsageLog`), push schema to MySQL, and write `prisma/seed.ts` (roles, permissions, currencies, gateways, default modules, navigation items, initial products, demo users).
 - **Verify**: `npx prisma validate`, `npx prisma db push`, and `npx prisma db seed` succeed with zero errors.
 
 ---
@@ -72,7 +73,7 @@
   - [01-EXACT-UI-UX-DESIGN-SYSTEM.md](./01-EXACT-UI-UX-DESIGN-SYSTEM.md) → *Section 4 (Workspace Shell Geometry)*
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 1 (Admin Shell, Sidebar & Topbar)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Duplicate React Keys & Collapsed Sidebar)*
-- **Scope**: Build `AdminShell`, `AdminSidebar` (docked 244px desktop rail, zero duplicate React keys, module-gated, **Zero Orphaned Pages**: includes dedicated **SMM Management** and **SEO Management** sections gated by `smm_panel` / `seo_suite`, plus `/admin/inbox`, `/admin/store`, `/admin/workspace-manager`), and `AdminTopbar` (live counts, Command Palette `⌘K`, Loon drawer hook, real user profile).
+- **Scope**: Build `AdminShell`, `AdminSidebar` (docked 244px desktop rail, zero duplicate React keys, **1-to-1 Menu-to-Dedicated-Page Rule**: every menu item routes to its own dedicated page—no lazy redirects like `analytics`→`reports` or `mass-mail`→`notifications`, module-gated, **Zero Orphaned Pages**: includes dedicated **SMM Management** and **SEO Management** sections gated by `smm_panel` / `seo_suite`, plus `/admin/inbox`, `/admin/store`, `/admin/workspace-manager`), and `AdminTopbar` (live counts, Command Palette `⌘K`, dynamic `Ask {aiName}` drawer hook, real user profile).
 - **Verify**: `/admin` layout renders with zero React key console errors and respects active session + module visibility.
 
 ### Milestone 2.4 — Central Integration Hub (`A. Integrations`) & App Toggles (`B. App & Modules`)
@@ -240,11 +241,12 @@
 
 ## Phase 7 — Unified Admin Console, De-Duplicated Settings, Backups & OTA Updates
 
-### Milestone 7.1 — Admin Operations, Reports, Incidents & Loon Copilot
+### Milestone 7.1 — Admin Operations, Reports, Incidents & CopilotKit AI Copilot
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.1 (Overview, Analytics, Incidents & AI)*
-- **Scope**: Wire `/admin` overview, `/admin/reports` (real MySQL aggregations + CSV export), `/admin/incidents` (`Incident` CRUD), and `/admin/ai/copilot` (non-secret Loon config + live `/api/copilotkit` drawer).
-- **Verify**: Removing `__wsAdminStore`; Admin overview KPIs and Loon Copilot respond with live DB/AI data.
+  - [09-COPILOTKIT-AI-SPEC.md](./09-COPILOTKIT-AI-SPEC.md) → *All Sections (Single-Origin `/api/copilotkit`, Customizable AI Name, Role-Scoped Tools, Human Confirmation Cards, Generative UI, Token Quotas)*
+- **Scope**: Wire `/admin` overview, `/admin/reports` (real MySQL aggregations + CSV export), `/admin/incidents` (`Incident` CRUD), and the full **CopilotKit AI Copilot** (`/api/copilotkit`, `<CopilotPopup>` on Public, `<CopilotSidebar>` on Dashboard & Admin, `/admin/ai/copilot` managing AI display name [default `"Loon"`], models, prompts, quotas, and tool allowlists).
+- **Verify**: Removing `__wsAdminStore`; Admin overview KPIs work, renaming the AI in `/admin/ai/copilot` updates the UI live, and write/financial AI tools require Human Confirmation.
 
 ### Milestone 7.2 — CRM, Clients 360, Affiliates, KYC, GDPR & Staff RBAC
 - **Reference Docs**:
@@ -262,9 +264,9 @@
 
 ### Milestone 7.4 — Support Inbox, CMS, Automation, Logs & Health
 - **Reference Docs**:
-  - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.5 (Support, CMS, Automation, Logs & Health)*
+  - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 1 (1-to-1 Menu-to-Dedicated-Page Rule)*, *Section 3.5 (Support, CMS, Automation, Logs & Health)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Broken /admin/kb Redirect & Orphaned Inbox)*
-- **Scope**: Wire `/admin/inbox` (canonical inbox link, fixing `/admin/kb` redirect), `/admin/support/*`, `/admin/store*`, `/admin/blog`, `/admin/navigation`, `/admin/media` (`storage.ts` real uploads), `/admin/automation` (`/api/admin/automation`), `/admin/logs` (`AuditLog`), and `/admin/health` (`/api/health/readiness`).
+- **Scope**: Wire `/admin/inbox` (canonical inbox link, fixing `/admin/kb` redirect), `/admin/support/*`, `/admin/announcements` vs `/admin/mass-mail` vs `/admin/support/bulk-notifications` (separate dedicated pages), `/admin/store*`, `/admin/blog` vs `/admin/store/pages`, `/admin/navigation`, `/admin/media` (`storage.ts` real uploads), `/admin/automations` vs `/admin/cron` vs `/admin/queues`, `/admin/audit-logs` vs `/admin/logs`, and `/admin/health` (`/api/health/readiness`).
 - **Verify**: Navigating every Admin sidebar item loads live DB data with zero console errors.
 
 ### Milestone 7.5 — De-Duplicated Settings, Secured Backups & OTA Updates
@@ -284,12 +286,12 @@
 - **Scope**: Inside `development/`, run `npx tsc --noEmit`, `npm run lint`, and `npm run build` and resolve any warnings or errors.
 - **Verify**: Clean zero-error build output.
 
-### Milestone 8.2 — Live Browser E2E & Security Regression Verification
+### Milestone 8.2 — Vitest, Playwright E2E & Security Regression Verification
 - **Reference Docs**:
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Sections 1, 2, 3 (Full Regression Checklist)*
   - [01-EXACT-UI-UX-DESIGN-SYSTEM.md](./01-EXACT-UI-UX-DESIGN-SYSTEM.md) → *Visual Parity Verification*
-- **Scope**: Boot `development/` on `http://localhost:3100` and verify Public Frontend, Cart/Checkout, User Dashboard (Orders, Billing, SMM, SEO), and Admin Console (Integration Hub, App & Modules toggle, Products, Settings) in a live browser, plus verify every security fix in `06-BUG-REPORT-AND-MISSING-FEATURES.md`.
-- **Verify**: Zero console errors, zero `404`/`500` network errors, 100% visual parity, and all security gates confirmed.
+- **Scope**: Run **Vitest** unit/API/security tests (IDOR, auth gating, webhook signature rejection, atomic wallet double-spend prevention, decimal-safe money math). Boot `development/` on `http://localhost:3100` and run **Playwright** E2E & visual checks across Desktop, Tablet, and Mobile for Public Frontend, Cart/Checkout (including hidden product direct links & bundles), User Dashboard, and Admin Console.
+- **Verify**: All Vitest & Playwright suites pass with zero console errors, zero `404`/`500` network errors, 100% visual parity, and all security gates confirmed.
 
 ### Milestone 8.3 — Automated Promotion to `production/`
 - **Reference Docs**:

@@ -17,6 +17,7 @@
 | [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) | Exhaustive audit of every security vulnerability, broken route, dead button, duplicate credential form, and missing production feature. |
 | [07-PHASED-BUILD-ROADMAP.md](./07-PHASED-BUILD-ROADMAP.md) | **8-Phase Milestone Build Plan** dividing the full-stack rebuild into incremental, verifiable phases (Phase 1 through Phase 8). |
 | [08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md](./08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md) | **Self-Contained Reference Appendix**: verbatim `globals.css`, 62-model `prisma/schema.prisma`, 14-service catalog seed, and 5 blog post seeds (no legacy repo needed). |
+| [09-COPILOTKIT-AI-SPEC.md](./09-COPILOTKIT-AI-SPEC.md) | **CopilotKit AI Copilot Spec**: single-origin `POST /api/copilotkit`, customizable AI display name (default `"Loon"`), role-scoped tools, human-in-the-loop confirmation cards, Generative UI, and `AiConversation`/`AiUsageLog` schema. |
 
 ---
 
@@ -71,8 +72,10 @@
 - **Tailwind CSS v4** (`@tailwindcss/postcss`), `globals.css` design tokens, `lucide-react` + custom integration SVGs
 - **MySQL 8 / MariaDB** with **Prisma ORM** (`^6.2.0`), `bcryptjs`, `crypto` (AES-256-GCM vault)
 
-### 3.2 Strict Prohibitions (cPanel Compatibility — DO NOT USE)
+### 3.2 Strict Prohibitions & Runtime Rules (cPanel Compatibility)
 - **NO** independently running frontend/backend servers (must be one unified Next.js App Router app).
+- **NO** hardcoded production port — the server entrypoint (`server.js` / `app.js`) **must** bind to `process.env.PORT` for CloudLinux Passenger / LiteSpeed `Setup Node.js App` single-listener startup.
+- **NO** floating-point arithmetic for financial amounts — use integer `BigInt` cents or `Decimal` everywhere (orders, invoices, wallet ledger, taxes, discounts, proration, currency conversion).
 - **NO** requirement for Docker.
 - **NO** requirement for Redis (use MySQL `JobQueue` and `SeoResultCache` tables instead).
 - **NO** requirement for PostgreSQL.
@@ -123,4 +126,4 @@ NODE_ENV="production"
    - Public Frontend + Cart + Checkout.
    - User Dashboard (wired 100% to real APIs, zero `portal-store.ts`).
    - Admin Panel (Central Integration Hub + App & Modules page + de-duplicated Settings + all CRUD screens).
-8. **Verification & Promote to `production/`**: Run `npx tsc --noEmit`, `npm run lint`, `npm run build`, automated API/E2E smoke tests on `http://localhost:3100`, and only then sync verified artifacts into `production/`.
+8. **Verification & Promote to `production/`**: Run `npx tsc --noEmit`, `npm run lint`, `npm run build`, **Vitest** unit/API/security tests, and **Playwright** live E2E/visual checks (Desktop/Tablet/Mobile) on `http://localhost:3100`, and only then sync verified artifacts into `production/`.

@@ -19,6 +19,11 @@ Keep all 62 existing models and 31 enums, and add/update the following for 100% 
    - Replace in-memory `SUB_ACCOUNTS_STORE` and `AFFILIATES_STORE` / `PAYOUTS_STORE` with real relational tables linked to `User`.
 5. **`Incident` (`incidents`)**, **`SiteEditRequest` (`site_edit_requests`)**, **`CancellationRequest` (`cancellation_requests`)**, **`OrderConversation` (`order_conversations`)**, **`SeoMcpToken` (`seo_mcp_tokens`)**, **`UserIntegration` (`user_integrations`)**:
    - Replace remaining local-state / `__wsAdminStore` entities with real MySQL tables.
+6. **`AiConversation` (`ai_conversations`)**, **`AiMessage` (`ai_messages`)**, **`AiUsageLog` (`ai_usage_logs`)**:
+   - Persist CopilotKit chat threads, tool calls/results, and per-user/IP token & USD cost quotas (full Prisma definitions in `09-COPILOTKIT-AI-SPEC.md`).
+7. **Hidden Products & Bundles (`Product.visibility`, `ProductBundle`, `ProductBundleItem`)**:
+   - Add `ProductVisibility` enum (`PUBLIC`, `HIDDEN`, `DIRECT_LINK`) and `visibility` field on `Product` (plus `directOrderToken?` if needed), and `ProductBundle` / `ProductBundleItem` models for multi-product bundles with `BigInt` / `Decimal` discount rules.
+   - **Decimal-Safe Money Rule**: All financial calculations (orders, invoices, wallet debits/credits, taxes, coupons, proration, currency conversion) must use integer `BigInt` cents or `Decimal` — never JavaScript floating-point math.
 
 ---
 

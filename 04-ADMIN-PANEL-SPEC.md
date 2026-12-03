@@ -8,8 +8,17 @@
 
 - **Auth Guard (`(admin)/layout.tsx`)**: Server-side check of `ws_session`; must be `ACTIVE` user with `role: ADMIN | STAFF` (else redirect to `/login?redirect=/admin`).
 - **Desktop Sidebar (`workspace-rail`, `244px`)**: Docked open at `>= 1025px` (matching `/dashboard`), drawer on mobile.
-- **Topbar (`44px`)**: Breadcrumb `Admin HQ > {pageTitle}`, live queue count pills (fetched from `/api/admin/overview`, never hardcoded `12` / `5`), `Search (⌘K)` Command Palette, `Ask Loon` Copilot drawer (wired to `POST /api/copilotkit` with `scope: "admin"`, never hardcoded reply string), Language/Currency/Theme switchers, live Notifications Bell (`GET /api/admin/notifications`), and dynamic Profile avatar (from `GET /api/auth/me`, never hardcoded `"AD"` / `"ops@webservicers.io"`).
-- **Sidebar Navigation Fixes & Zero Orphaned Pages Rule**:
+- **Topbar (`44px`)**: Breadcrumb `Admin HQ > {pageTitle}`, live queue count pills (fetched from `/api/admin/overview`, never hardcoded `12` / `5`), `Search (⌘K)` Command Palette, `Ask {aiName}` Copilot drawer (using dynamic name from `Setting("ai_copilot_config")`, default `"Loon"`, wired to `POST /api/copilotkit` per `09-COPILOTKIT-AI-SPEC.md`), Language/Currency/Theme switchers, live Notifications Bell (`GET /api/admin/notifications`), and dynamic Profile avatar (from `GET /api/auth/me`, never hardcoded `"AD"` / `"ops@webservicers.io"`).
+- **Sidebar Navigation Fixes, 1-to-1 Dedicated Pages & Zero Orphaned Pages Rule**:
+  - **1-to-1 Menu-to-Dedicated-Page Rule (No Lazy Redirects)**: Every menu item in `AdminSidebar` (and `DashboardSidebar`) **must** route to its own dedicated, purpose-built page with distinct functionality—never redirect multiple distinct menu items onto the same screen. Specifically:
+    - `/admin/analytics` (real-time charts, MRR/ARR, churn, cohorts) vs `/admin/reports` (filterable exportable CSV/PDF report generator)
+    - `/admin/announcements` (in-app/banner announcements) vs `/admin/mass-mail` (email campaign composer) vs `/admin/support/bulk-notifications` (push/alert broadcasts)
+    - `/admin/blog` (`BlogPost` manager) vs `/admin/store/pages` (`Page` CMS manager) vs `/admin/support/kb` (`KnowledgeBase` manager — fix `/admin/kb` redirect)
+    - `/admin/audit-logs` (`AuditLog` security/actor trail) vs `/admin/logs` (system/email/webhook delivery logs)
+    - `/admin/automations` (workflow rules) vs `/admin/cron` (scheduled cron jobs) vs `/admin/queues` (`JobQueue` monitor)
+    - `/admin/staff` (staff accounts) vs `/admin/staff/roles` (RBAC permissions matrix) vs `/admin/departments` (`Department` CRUD)
+    - `/admin/coupons` (promo codes) vs `/admin/discounts` (automatic/tier discount rules)
+    - *(If any two legacy menu items are true synonyms, consolidate to one clean menu item rather than keeping duplicate links.)*
   - **No Orphaned Pages**: Every existing page in Admin, User Dashboard, and Public Frontend **must** have a visible navigation link in its respective Sidebar / Navbar whenever its parent module is enabled in `B. App & Modules` (and be hidden when disabled).
   - Add dedicated **SMM Management** section in `AdminSidebar` (gated by `smm_panel`): `Orders Queue` (`/admin/smm/orders`), `Service Manager` (`/admin/smm/services`), `Categories` (`/admin/smm/categories`), `Providers & APIs` (`/admin/smm/providers`), `Import Services & Pricing` (`/admin/smm/import`).
   - Add dedicated **SEO Management** section in `AdminSidebar` (gated by `seo_suite`): `SEO Health` (`/admin/seo/health`), `Operations & Crawls` (`/admin/seo/operations`), `Data Sources` (`/admin/seo/data-sources`), `Quotas & Limits` (`/admin/seo/limits`), `API Configuration` (`/admin/seo/api`).
@@ -73,7 +82,7 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 - **`/admin` (Operations Overview)**: `GET /api/admin/overview` aggregating real Prisma `Invoice` (`PAID` revenue, `UNPAID`/`OVERDUE` receivables), `Order`, `SmmOrder`, `User`, and live `GET /api/health/readiness` + `Integration` status.
 - **`/admin/reports` (`/admin/analytics` redirect)**: Real monthly revenue/order aggregations from `Invoice` & `Order` + working CSV download (`Content-Type: text/csv`).
 - **`/admin/incidents`**: Real `Incident` model CRUD (create, update status, resolve).
-- **`/admin/ai/copilot`**: Configures **non-secret** Loon Copilot settings (`enabled`, default `provider` dropdown from enabled `ai` integrations, `model`, `temperature`, `maxTokens`, `systemPrompt`) + link to Integration Hub for API keys.
+- **`/admin/ai/copilot`**: Full **CopilotKit AI Copilot** management console (see `09-COPILOTKIT-AI-SPEC.md`): configure **AI display name** (default `"Loon"`, editable across Public/Dashboard/Admin), welcome message, quick-prompt chips, global & per-scope (`public` / `user` / `admin`) enable toggles, default provider/model dropdowns (from enabled `ai` integrations in Central Hub), `temperature`, `maxTokens`, editable `systemPrompt` per scope, daily token/USD quotas, tool allowlists, and `AiUsageLog` telemetry — with a link to Integration Hub for API keys.
 
 ### 3.2 Clients, Leads, Affiliates, KYC, GDPR & Staff
 - **`/admin/customers` & `/admin/customers/leads`**: Real `Lead` CRUD (`GET/POST/PATCH /api/crm/leads`), stage transitions (`NEW -> CONTACTED -> QUALIFIED -> CONVERTED -> LOST`), and `"Convert to Client"` creating a `User` + welcome email.
@@ -86,8 +95,9 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 - **`/admin/staff` & `/admin/staff/roles`**: Wired to `GET/POST/PATCH /api/admin/staff` and `Role` / `RolePermission` matrix CRUD.
 
 ### 3.3 Products, Services, Orders, Billing & Checkout
-- **`/admin/products`, `products/new`, `products/[id]`, `categories`, `addons`, `requirements`**:
-  - All wired to Prisma `Product`, `ProductPackage`, `ProductAddon`, `ProductRequirement`, `Category` via `/api/admin/products` (replacing `__wsAdminStore`).
+- **`/admin/products`, `products/new`, `products/[id]`, `categories`, `addons`, `requirements`, `bundles`**:
+  - All wired to Prisma `Product`, `ProductPackage`, `ProductAddon`, `ProductRequirement`, `ProductBundle`, `Category` via `/api/admin/products` (replacing `__wsAdminStore`).
+  - Support **Product Visibility** (`PUBLIC`, `HIDDEN`, `DIRECT_LINK`) with one-click **Copy Direct Checkout Link** (`/checkout?product=...`) for custom quotes, plus **Product Bundles** (multi-product packages with bundle discounts).
   - Fix `custom_` vs `custom_req_` ID prefix mismatch in `products/[id]`, auto-clear other tiers when toggling `isPopular`, fix clipped `"Set Draft"` action button, and trigger Next.js `revalidatePath("/services")` + `revalidatePath("/services/[slug]")` on save so public storefront updates immediately.
 - **`/admin/orders`, `orders/new`, `orders/[id]`, `orders/cancellations`, `orders/abandoned-checkouts`**:
   - All wired to Prisma `Order`, `OrderItem`, `OrderConversation`, `CancellationRequest`, `CartSession` (abandoned).
