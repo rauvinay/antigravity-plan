@@ -5,6 +5,9 @@
  * Queries SEO data providers (dataforseo, seranking, semrush, ahrefs, serper, mangools)
  * via Central Integration Hub credentials, with 15s timeouts, SHA-256 result caching,
  * and atomic SeoProviderBudget enforcement.
+ *
+ * Also enforces SeoPlanEntitlement / SeoUserCreditBalance gating and logs every
+ * request to SeoRequestLog.
  */
 
 import { Prisma } from "@prisma/client";
@@ -80,23 +83,142 @@ function cleanParams(params: Record<string, string | number | boolean | undefine
 }
 
 /**
+ * Log a SeoRequestLog entry for telemetry and billing.
+ */
+async function logSeoRequest({
+  userId,
+  projectId,
+  endpoint,
+  provider,
+  statusCode,
+  responseMs,
+  costUsd,
+}: {
+  userId?: string;
+  projectId?: string;
+  endpoint: string;
+  provider?: string;
+  statusCode?: number;
+  responseMs?: number;
+  costUsd?: number;
+}) {
+  await prisma.seoRequestLog.create({
+    data: {
+      userId: userId ?? null,
+      projectId: projectId ?? null,
+      endpoint,
+      provider: provider ?? null,
+      statusCode: statusCode ?? null,
+      responseMs: responseMs ?? null,
+      costUsd: costUsd ? new Prisma.Decimal(costUsd) : new Prisma.Decimal(0),
+    },
+  }).catch(() => {}); // Best-effort logging; never fail the request
+}
+
+/**
+ * Check plan entitlement and credit balance for a user/project before serving
+ * an SEO endpoint. Returns { allowed, remainingCredits } or throws if not allowed.
+ */
+async function checkEntitlements({
+  userId,
+  endpoint,
+  costCredits = 1,
+}: {
+  userId: string;
+  endpoint: string;
+  costCredits?: number;
+}): Promise<{ allowed: boolean; remainingCredits: number }> {
+  // Get the user's credit balance
+  const creditBalance = await prisma.seoUserCreditBalance.findUnique({
+    where: { userId },
+  });
+
+  if (!creditBalance) {
+    // No balance record — create one with 0 credits
+    await prisma.seoUserCreditBalance.create({
+      data: { userId, balance: 0 },
+    });
+    return { allowed: false, remainingCredits: 0 };
+  }
+
+  if (creditBalance.balance < costCredits) {
+    return { allowed: false, remainingCredits: creditBalance.balance };
+  }
+
+  // Check plan entitlement for this endpoint
+  // We look up the user's plan via SeoPlanEntitlement; for now, any enabled
+  // entitlement for the endpoint allows the request (plan key is resolved
+  // from the user's subscription elsewhere). The credit balance is the hard gate.
+  const entitlement = await prisma.seoPlanEntitlement.findFirst({
+    where: {
+      endpoint,
+      isEnabled: true,
+    },
+  });
+
+  if (!entitlement) {
+    return { allowed: false, remainingCredits: creditBalance.balance };
+  }
+
+  // Deduct credits atomically
+  await prisma.seoUserCreditBalance.update({
+    where: { userId },
+    data: { balance: { decrement: costCredits } },
+  });
+
+  return {
+    allowed: true,
+    remainingCredits: creditBalance.balance - costCredits,
+  };
+}
+
+/**
  * Query SEO data through the waterfall of providers.
  * Tries each enabled SEO/AI integration in order until one succeeds.
  * Respects SeoProviderBudget and caches results in SeoResultCache.
+ * Enforces entitlements + credit gating and logs SeoRequestLog.
  */
 export async function querySeoWaterfall(
   endpoint: string,
   params: Record<string, string | number | boolean | undefined>,
-  cacheTtlSeconds: number = 900
+  cacheTtlSeconds: number = 900,
+  opts?: { userId?: string; projectId?: string; costCredits?: number }
 ): Promise<{ data: unknown; provider: string; cached: boolean }> {
+  const userId = opts?.userId;
+  const projectId = opts?.projectId;
+  const costCredits = opts?.costCredits ?? 1;
+
+  // Entitlement + credit gate (skip if no userId provided, e.g. internal worker)
+  if (userId) {
+    const entitlement = await checkEntitlements({ userId, endpoint, costCredits });
+    if (!entitlement.allowed) {
+      throw new Error(
+        `SEO entitlement exceeded for ${endpoint}: ${entitlement.remainingCredits} credits remaining`
+      );
+    }
+  }
+
   const clean = cleanParams(params);
   const cacheKeyInput = JSON.stringify({ endpoint, params: clean });
   const crypto = await import("crypto");
   const cacheKey = crypto.createHash("sha256").update(cacheKeyInput).digest("hex");
 
+  const startTime = Date.now();
+
   // Check cache first
   const cached = await getCache(cacheKey);
   if (cached) {
+    if (userId) {
+      await logSeoRequest({
+        userId,
+        projectId,
+        endpoint,
+        provider: cached.provider ?? undefined,
+        statusCode: 200,
+        responseMs: Date.now() - startTime,
+        costUsd: 0,
+      });
+    }
     return { data: cached.data, provider: cached.provider ?? "unknown", cached: true };
   }
 
@@ -151,6 +273,18 @@ export async function querySeoWaterfall(
         // Cache the result
         await setCache(cacheKey, { data, provider: integration.slug }, cacheTtlSeconds);
 
+        if (userId) {
+          await logSeoRequest({
+            userId,
+            projectId,
+            endpoint,
+            provider: integration.slug,
+            statusCode: res.status,
+            responseMs: Date.now() - startTime,
+            costUsd: costEstimate,
+          });
+        }
+
         return { data, provider: integration.slug, cached: false };
       } catch (err) {
         clearTimeout(timeoutId);
@@ -161,6 +295,18 @@ export async function querySeoWaterfall(
       lastError = err instanceof Error ? err.message : String(err);
       continue;
     }
+  }
+
+  if (userId) {
+    await logSeoRequest({
+      userId,
+      projectId,
+      endpoint,
+      provider: undefined,
+      statusCode: undefined,
+      responseMs: Date.now() - startTime,
+      costUsd: 0,
+    });
   }
 
   throw new Error(`All SEO providers failed for ${endpoint}: ${lastError ?? "unknown error"}`);

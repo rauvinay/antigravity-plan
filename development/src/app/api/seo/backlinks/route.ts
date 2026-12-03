@@ -31,7 +31,7 @@ export async function GET(req: Request): Promise<NextResponse> {
   }
 
   try {
-    const { data, provider, cached } = await querySeoWaterfall("backlinks", { domain });
+    const { data, provider, cached } = await querySeoWaterfall("backlinks", { domain }, 900, { userId: user.id });
     return NextResponse.json({ domain, data, provider, cached });
   } catch (err) {
     return NextResponse.json(

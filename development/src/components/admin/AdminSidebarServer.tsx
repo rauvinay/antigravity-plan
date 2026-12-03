@@ -108,6 +108,14 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     href: "/admin/seo",
     icon: BarChart3,
     module: "seo_suite",
+    items: [
+      { key: "admin-seo-data-sources", label: "Data Sources", href: "/admin/seo/data-sources", icon: BarChart3, module: "seo_suite" },
+      { key: "admin-seo-limits", label: "Limits", href: "/admin/seo/limits", icon: BarChart3, module: "seo_suite" },
+      { key: "admin-seo-cache", label: "Cache", href: "/admin/seo/cache", icon: BarChart3, module: "seo_suite" },
+      { key: "admin-seo-budgets", label: "Budgets", href: "/admin/seo/budgets", icon: BarChart3, module: "seo_suite" },
+      { key: "admin-seo-health", label: "Health", href: "/admin/seo/health", icon: BarChart3, module: "seo_suite" },
+      { key: "admin-seo-logs", label: "Logs", href: "/admin/seo/logs", icon: BarChart3, module: "seo_suite" },
+    ],
   },
   {
     key: "admin-ai-copilot",

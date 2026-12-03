@@ -43,7 +43,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       domain,
       country,
       language,
-    });
+    }, 900, { userId: user.id });
     return NextResponse.json({ keyword, domain, data, provider, cached });
   } catch (err) {
     return NextResponse.json(

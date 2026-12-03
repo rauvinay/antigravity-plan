@@ -14,6 +14,7 @@ interface ResearchBody {
   keyword: string;
   country?: string;
   language?: string;
+  clickstream?: boolean;
 }
 
 export async function GET(req: Request): Promise<NextResponse> {
@@ -41,7 +42,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       keyword,
       country: searchParams.get("country") ?? "US",
       language: searchParams.get("language") ?? "en",
-    });
+    }, 900, { userId: user.id });
     return NextResponse.json({ keyword, data, provider, cached });
   } catch (err) {
     return NextResponse.json(
@@ -65,7 +66,7 @@ export async function POST(req: Request): Promise<NextResponse> {
   }
 
   const body: ResearchBody = await req.json();
-  const { keyword, country = "US", language = "en" } = body;
+  const { keyword, country = "US", language = "en", clickstream = false } = body;
 
   if (!keyword) {
     return NextResponse.json({ error: "keyword is required" }, { status: 400 });
@@ -76,7 +77,8 @@ export async function POST(req: Request): Promise<NextResponse> {
       keyword,
       country,
       language,
-    });
+      clickstream,
+    }, 900, { userId: user.id });
     return NextResponse.json({ keyword, data, provider, cached });
   } catch (err) {
     return NextResponse.json(

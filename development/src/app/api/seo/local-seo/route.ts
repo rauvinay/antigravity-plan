@@ -47,7 +47,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       state: searchParams.get("state") ?? undefined,
       zipCode: searchParams.get("zipCode") ?? undefined,
       country: searchParams.get("country") ?? "US",
-    });
+    }, 900, { userId: user.id });
     return NextResponse.json({ businessName, data, provider, cached });
   } catch (err) {
     return NextResponse.json(
@@ -88,7 +88,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       state,
       zipCode,
       country,
-    });
+    }, 900, { userId: user.id });
     return NextResponse.json({ businessName, data, provider, cached });
   } catch (err) {
     return NextResponse.json(

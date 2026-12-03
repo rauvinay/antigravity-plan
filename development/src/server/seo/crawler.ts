@@ -4,6 +4,7 @@
  *
  * Real HTTP crawler that fetches a page and extracts:
  * statusCode, title, meta description, H1, wordCount, imageCount, speedMs
+ * Supports skipPaths wildcards and optional JS rendering hint.
  */
 
 interface CrawlResult {
@@ -17,13 +18,59 @@ interface CrawlResult {
   issues: Array<{ type: string; severity: string; message: string }>;
 }
 
+interface CrawlOptions {
+  skipPaths?: string[]; // URL path wildcards to skip (e.g. ["/wp-admin/*", "/cart/*"])
+  renderJs?: boolean;   // Hint: attempt JS rendering (no-op without headless browser)
+  lighthouse?: boolean; // Hint: collect Lighthouse-style metrics (no-op without Lighthouse)
+}
+
+/**
+ * Check if a URL path matches any skipPaths wildcard pattern.
+ * Supports simple glob patterns like "/wp-admin/*" or "/api/*".
+ */
+function shouldSkipPath(url: string, skipPaths?: string[]): boolean {
+  if (!skipPaths || skipPaths.length === 0) return false;
+  try {
+    const pathname = new URL(url).pathname;
+    for (const pattern of skipPaths) {
+      // Convert glob to regex: escape regex chars, then replace * with .*
+      const regexStr = "^" + pattern
+        .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+        .replace(/\*/g, ".*") + "$";
+      if (new RegExp(regexStr).test(pathname)) return true;
+    }
+  } catch {
+    // If URL parsing fails, don't skip
+  }
+  return false;
+}
+
 const DEFAULT_TIMEOUT_MS = 15000;
 const MAX_PAGES_PER_AUDIT = 10;
 
 /**
  * Fetch and parse a single page, returning SEO-relevant data and issues.
  */
-export async function crawlPage(url: string): Promise<CrawlResult> {
+export async function crawlPage(url: string, options: CrawlOptions = {}): Promise<CrawlResult> {
+  if (shouldSkipPath(url, options.skipPaths)) {
+    return {
+      statusCode: null,
+      title: null,
+      metaDesc: null,
+      h1: null,
+      wordCount: null,
+      imageCount: null,
+      speedMs: null,
+      issues: [
+        {
+          type: "skipped_path",
+          severity: "info",
+          message: `URL skipped due to skipPaths pattern: ${url}`,
+        },
+      ],
+    };
+  }
+
   const startTime = Date.now();
   const issues: CrawlResult["issues"] = [];
 
@@ -116,7 +163,7 @@ export async function crawlPage(url: string): Promise<CrawlResult> {
  * Crawl a website starting from the target URL, visiting up to MAX_PAGES_PER_AUDIT pages.
  * Returns an array of per-page results.
  */
-export async function crawlSite(targetUrl: string): Promise<CrawlResult[]> {
+export async function crawlSite(targetUrl: string, options: CrawlOptions = {}): Promise<CrawlResult[]> {
   const results: CrawlResult[] = [];
   const visited = new Set<string>();
 
@@ -130,7 +177,7 @@ export async function crawlSite(targetUrl: string): Promise<CrawlResult[]> {
   }
 
   // Always crawl the homepage first
-  const homepage = await crawlPage(targetUrl);
+  const homepage = await crawlPage(targetUrl, options);
   results.push(homepage);
   visited.add(targetUrl);
 
@@ -164,7 +211,7 @@ export async function crawlSite(targetUrl: string): Promise<CrawlResult[]> {
 
   // Crawl additional internal pages (concurrently but limited)
   for (const link of internalLinks.slice(0, MAX_PAGES_PER_AUDIT - 1)) {
-    const page = await crawlPage(link);
+    const page = await crawlPage(link, options);
     results.push(page);
   }
 

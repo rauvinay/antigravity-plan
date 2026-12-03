@@ -79,7 +79,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       prompt,
       aiModel,
       projectId,
-    });
+    }, 900, { userId: user.id, projectId, costCredits: 1 });
     return NextResponse.json({ prompt, data, provider, cached });
   } catch (err) {
     return NextResponse.json(

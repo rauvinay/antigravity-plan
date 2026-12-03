@@ -42,7 +42,7 @@ export async function POST(req: Request): Promise<NextResponse> {
       type,
       projectId,
       userId: user.id,
-    });
+    }, 900, { userId: user.id, projectId, costCredits: 2 });
     return NextResponse.json({ prompt, type, data, provider, cached });
   } catch (err) {
     return NextResponse.json(
