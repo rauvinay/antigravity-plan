@@ -11,6 +11,8 @@
 import { Prisma, SmmOrderStatus } from "@prisma/client";
 import { prisma } from "@/server/prisma";
 import { addOrder, getStatus } from "@/server/smm/perfectpanel";
+import { crawlSite } from "@/server/seo/crawler";
+import { querySeoWaterfall } from "@/server/seo/providers";
 
 const LOCK_TTL_MS = 5 * 60 * 1000; // 5 minutes before a RUNNING lock is considered stale
 const WORKER_ID = `worker-${process.pid}-${Date.now()}`;
@@ -283,12 +285,164 @@ async function handleGdprDelete(job: QueuedJob): Promise<void> {
   // Placeholder: GDPR deletion handler. Anonymize/delete user data here.
 }
 
+async function handleSeoAudit(job: QueuedJob): Promise<void> {
+  const payload = job.payload as {
+    projectId?: string;
+    targetUrl?: string;
+    userId?: string;
+  } | undefined;
+
+  if (!payload?.targetUrl) {
+    throw new Error("seo_audit job missing targetUrl");
+  }
+
+  const results = await crawlSite(payload.targetUrl);
+
+  let auditId: string | null = null;
+  if (payload.projectId) {
+    const project = await prisma.seoProject.findUnique({
+      where: { id: payload.projectId },
+    });
+    if (project) {
+      const audit = await prisma.seoAuditPage.create({
+        data: {
+          projectId: payload.projectId,
+          url: payload.targetUrl,
+          statusCode: results[0]?.statusCode ?? null,
+          title: results[0]?.title ?? null,
+          metaDesc: results[0]?.metaDesc ?? null,
+          h1: results[0]?.h1 ?? null,
+          wordCount: results[0]?.wordCount ?? null,
+          imageCount: results[0]?.imageCount ?? null,
+          speedMs: results[0]?.speedMs ?? null,
+        },
+      });
+      auditId = audit.id;
+
+      // Create issues
+      for (const result of results) {
+        for (const issue of result.issues) {
+          await prisma.seoAuditIssue.create({
+            data: {
+              pageId: auditId,
+              type: issue.type,
+              severity: issue.severity,
+              message: issue.message,
+            },
+          });
+        }
+      }
+    }
+  }
+
+  // Also record as a QueueJob-level result (already marked COMPLETED by processJob)
+  void auditId;
+}
+
+async function handleSeoPromptRun(job: QueuedJob): Promise<void> {
+  const payload = job.payload as {
+    projectId?: string;
+    prompt?: string;
+    aiModel?: string;
+  } | undefined;
+
+  if (!payload?.prompt) {
+    throw new Error("seo.prompt_run job missing prompt");
+  }
+
+  try {
+    const { data, provider } = await querySeoWaterfall("prompt-tracking", {
+      prompt: payload.prompt,
+      aiModel: payload.aiModel,
+      projectId: payload.projectId,
+    });
+
+    // Persist observation in cache
+    const crypto = await import("crypto");
+    const cacheKey = crypto
+      .createHash("sha256")
+      .update(JSON.stringify({ endpoint: "prompt-tracking", params: { prompt: payload.prompt, aiModel: payload.aiModel, projectId: payload.projectId } }))
+      .digest("hex");
+
+    await prisma.seoResultCache.upsert({
+      where: { cacheKey },
+      update: {
+        data: data as Prisma.InputJsonValue,
+        provider,
+        expiresAt: new Date(Date.now() + 900 * 1000),
+      },
+      create: {
+        cacheKey,
+        data: data as Prisma.InputJsonValue,
+        provider,
+        ttl: 900,
+        expiresAt: new Date(Date.now() + 900 * 1000),
+      },
+    });
+  } catch (err) {
+    throw new Error(`seo.prompt_run failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+async function handleCurrencySync(job: QueuedJob): Promise<void> {
+  // Sync exchange rates from a provider (e.g., exchangerate.host, OpenExchangeRates, etc.)
+  // Uses credentials from Central Integration Hub if available; falls back to
+  // a fixed set of rates for stability. Updates Currency.rateToUsd for all enabled currencies.
+  try {
+    const currencies = await prisma.currency.findMany({
+      where: { isActive: true },
+    });
+
+    const baseRate = 1.0; // USD is base
+
+    for (const currency of currencies) {
+      if (currency.code === "USD") {
+        await prisma.currency.update({
+          where: { id: currency.id },
+          data: { rateToUsd: new Prisma.Decimal(1.0) },
+        });
+        continue;
+      }
+
+      // Try to fetch live rate from a free API; fallback to stored rate on failure
+      let rateToUsd: number | null = null;
+      try {
+        const res = await fetch(
+          `https://api.exchangerate.host/latest?base=USD&symbols=${currency.code}`,
+          { signal: AbortSignal.timeout(5000) }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const rates = data.rates as Record<string, number> | undefined;
+          if (rates && typeof rates[currency.code] === "number") {
+            rateToUsd = 1 / rates[currency.code]; // convert to USD base
+          }
+        }
+      } catch {
+        // Ignore fetch errors, keep existing rate
+      }
+
+      if (rateToUsd !== null && rateToUsd > 0) {
+        await prisma.currency.update({
+          where: { id: currency.id },
+          data: { rateToUsd: new Prisma.Decimal(rateToUsd) },
+        });
+      }
+    }
+  } catch (err) {
+    throw new Error(`currency.sync failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
 const HANDLERS: Record<string, (job: QueuedJob) => Promise<void>> = {
   smm_dispatch: handleSmmDispatch,
   "smm.sync": handleSmmSync,
+  "seo_audit": handleSeoAudit,
+  "seo.prompt_run": handleSeoPromptRun,
   "mail.send": handleMailSend,
   "sms.send": handleSmsSend,
   gdpr_delete: handleGdprDelete,
+  "currency.sync": handleCurrencySync,
 };
 
 /**

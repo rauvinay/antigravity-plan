@@ -21,14 +21,24 @@ export function Footer() {
     isActive: boolean;
   }>>([]);
   const [settings, setSettings] = React.useState<Record<string, string>>({});
+  const [localization, setLocalization] = React.useState<{
+    aiName?: string;
+  } | null>(null);
 
   React.useEffect(() => {
     const loadNav = async () => {
-      const res = await fetch("/api/navigation");
-      if (res.ok) {
-        const navData = await res.json();
+      const [navRes, locRes] = await Promise.all([
+        fetch("/api/navigation"),
+        fetch("/api/localization/public"),
+      ]);
+      if (navRes.ok) {
+        const navData = await navRes.json();
         setNavItems(navData.navigation || []);
         setSettings(navData.settings || {});
+      }
+      if (locRes.ok) {
+        const locData = await locRes.json();
+        setLocalization({ aiName: locData.aiName ?? "Loon" });
       }
     };
     loadNav();

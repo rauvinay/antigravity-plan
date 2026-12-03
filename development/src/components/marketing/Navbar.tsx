@@ -24,6 +24,11 @@ export function Navbar() {
     isActive: boolean;
   }>>([]);
   const [settings, setSettings] = React.useState<Record<string, string>>({});
+  const [localization, setLocalization] = React.useState<{
+    defaultCurrency?: { code: string; name: string; symbol: string } | null;
+    defaultLanguage?: { code: string; name: string } | null;
+    aiName?: string;
+  } | null>(null);
   const [session, setSession] = React.useState<{
     id: string;
     email: string;
@@ -36,9 +41,10 @@ export function Navbar() {
 
   React.useEffect(() => {
     const loadNav = async () => {
-      const [navRes, sessionRes] = await Promise.all([
+      const [navRes, sessionRes, locRes] = await Promise.all([
         fetch("/api/navigation"),
         fetch("/api/auth/me"),
+        fetch("/api/localization/public"),
       ]);
       if (navRes.ok) {
         const navData = await navRes.json();
@@ -48,6 +54,14 @@ export function Navbar() {
       if (sessionRes.ok) {
         const sessionData = await sessionRes.json();
         setSession(sessionData.user || null);
+      }
+      if (locRes.ok) {
+        const locData = await locRes.json();
+        setLocalization({
+          defaultCurrency: locData.defaultCurrency ?? null,
+          defaultLanguage: locData.defaultLanguage ?? null,
+          aiName: locData.aiName ?? "Loon",
+        });
       }
     };
     loadNav();

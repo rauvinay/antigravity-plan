@@ -38,6 +38,7 @@ export default async function ModulesPage() {
                       <div>
                         <div className="font-semibold text-[var(--foreground)]">\${m.name}</div>
                         <div className="font-mono-label text-xs text-[var(--muted-foreground)]">\${m.key}</div>
+                        \${m.betaOnly || m.maintenanceMode || (m.rolloutPercent && m.rolloutPercent < 100) ? \`<div class="flex items-center gap-1 mt-1">\${m.betaOnly ? '<span class="text-[10px] font-mono-label px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">BETA</span>' : ''}\${m.maintenanceMode ? '<span class="text-[10px] font-mono-label px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">MAINTENANCE</span>' : ''}\${m.rolloutPercent && m.rolloutPercent < 100 ? '<span class="text-[10px] font-mono-label px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">ROLLOUT ' + m.rolloutPercent + '%</span>' : ''}</div>\` : ''}
                       </div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">

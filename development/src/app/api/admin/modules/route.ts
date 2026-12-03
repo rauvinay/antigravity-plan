@@ -21,7 +21,17 @@ export async function GET(_req: Request): Promise<NextResponse> {
   }
 
   const modules = await prisma.appModule.findMany({
-    select: { key: true, name: true, description: true, enabled: true, configJson: true, sortOrder: true },
+    select: {
+      key: true,
+      name: true,
+      description: true,
+      enabled: true,
+      betaOnly: true,
+      rolloutPercent: true,
+      maintenanceMode: true,
+      configJson: true,
+      sortOrder: true,
+    },
     orderBy: { sortOrder: "asc" },
   });
 
@@ -35,7 +45,7 @@ export async function PATCH(req: Request): Promise<NextResponse> {
     return NextResponse.json({ error: "Forbidden: requires manage permission on public_api" }, { status: 403 });
   }
 
-  const { key, enabled } = await req.json();
+  const { key, enabled, betaOnly, rolloutPercent, maintenanceMode } = await req.json();
 
   if (!key || typeof enabled !== "boolean") {
     return NextResponse.json({ error: "key and enabled (boolean) are required" }, { status: 400 });
@@ -43,7 +53,12 @@ export async function PATCH(req: Request): Promise<NextResponse> {
 
   const updatedModule = await prisma.appModule.update({
     where: { key },
-    data: { enabled },
+    data: {
+      enabled,
+      ...(betaOnly !== undefined && { betaOnly }),
+      ...(rolloutPercent !== undefined && { rolloutPercent }),
+      ...(maintenanceMode !== undefined && { maintenanceMode }),
+    },
   });
 
   return NextResponse.json({ success: true, module: updatedModule });

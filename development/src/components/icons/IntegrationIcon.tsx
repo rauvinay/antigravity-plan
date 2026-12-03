@@ -44,7 +44,10 @@ export type IntegrationSlug =
   | "slack"
   | "wordpress"
   | "shopify"
-  | "mailchimp";
+  | "mailchimp"
+  | "google_translate"
+  | "deepl"
+  | "azure_translator";
 
 interface IntegrationIconProps {
   slug: IntegrationSlug;
@@ -611,6 +614,45 @@ const icons: Record<IntegrationSlug, React.FC<{ size?: number }>> = {
       aria-label="Mailchimp"
     >
       <path d="M12 2L2 12l10 10 10-10z" fill="#FFE400" />
+    </svg>
+  ),
+  google_translate: ({ size = 20 }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Google Translate"
+    >
+      <path d="M12 2L2 12l10 10 10-10z" fill="#4285F4" />
+      <circle cx="12" cy="12" r="3" fill="#EA4335" />
+    </svg>
+  ),
+  deepl: ({ size = 20 }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="DeepL"
+    >
+      <rect width="18" height="18" x="3" y="3" rx="2" fill="#1A0ABD" />
+      <path d="M7 7l10 10M17 7L7 17" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  ),
+  azure_translator: ({ size = 20 }) => (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Azure Translator"
+    >
+      <path d="M12 2L2 12l10 10 10-10z" fill="#00A4EF" />
+      <rect width="12" height="8" x="6" y="8" fill="none" stroke="#fff" strokeWidth="2" />
     </svg>
   ),
 };

@@ -48,6 +48,10 @@ const CATEGORY_CONFIG: Record<string, { label: string; slugs: string[] }> = {
     label: "Release & Updater",
     slugs: ["github"],
   },
+  translation: {
+    label: "Translation",
+    slugs: ["google_translate", "deepl", "azure_translator"],
+  },
 };
 
 // SMM providers are exempted from Central Integration Hub per doc 00 Section 2 Mandate #3

@@ -37,7 +37,12 @@ interface UserSession {
   role: string;
 }
 
-export default async function CheckoutPage() {
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ product?: string; bundle?: string }>;
+}) {
+  const { product } = await searchParams;
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get("ws_session")?.value ?? null;
   const guestToken = cookieStore.get("ws_cart_guest")?.value ?? null;
@@ -45,7 +50,48 @@ export default async function CheckoutPage() {
   let cartItems: CartItem[] = [];
   let user: UserSession | null = null;
 
-  if (sessionToken) {
+  // Direct link: single product checkout via ?product=slug
+  if (product) {
+    const productData = await prisma.product.findUnique({
+      where: { slug: product, isActive: true, visibility: { isHidden: false } },
+      include: {
+        packages: { where: { isActive: true, isDefault: true }, orderBy: { sortOrder: "asc" } },
+        requirements: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
+      },
+    });
+    if (productData) {
+      const defaultPkg = productData.packages[0];
+      if (defaultPkg) {
+        cartItems = [{
+          id: `direct-${productData.id}`,
+          product: {
+            id: productData.id,
+            name: productData.name,
+            slug: productData.slug,
+            shortDesc: productData.shortDesc ?? null,
+            requirements: productData.requirements.map((r) => ({
+              id: r.id,
+              label: r.label,
+              type: r.type,
+              required: r.required,
+            })),
+          },
+          package: {
+            id: defaultPkg.id,
+            name: defaultPkg.name,
+            price: Number(defaultPkg.price),
+            billingCycle: defaultPkg.billingCycle,
+          },
+          billingCycle: defaultPkg.billingCycle,
+          addonIds: null,
+          quantity: 1,
+          requirementsJson: null,
+        }];
+      }
+    }
+  }
+
+  if (sessionToken && cartItems.length === 0) {
     const { validateSession, hashSessionToken } = await import("@/server/auth/session");
     const sessionUser = await validateSession(hashSessionToken(sessionToken));
     if (sessionUser) {
