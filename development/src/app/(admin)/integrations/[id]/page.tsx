@@ -5,9 +5,9 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 export default async function IntegrationDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const { id } = params;
+  const { id } = await params;
 
   return (
     <AdminShell

@@ -245,9 +245,9 @@ export async function oauthCallback(
   });
 
   // Clean up OAuth cookies
+  const redirectUrl = cookieStore.get(`oauth_redirect_${provider}`)?.value || "/dashboard";
   cookieStore.set(`oauth_state_${provider}`, "", { path: "/", expires: new Date(0) });
   cookieStore.set(`oauth_redirect_${provider}`, "", { path: "/", expires: new Date(0) });
 
-  const redirectUrl = cookieStore.get(`oauth_redirect_${provider}`)?.value || "/dashboard";
   return redirect(redirectUrl);
 }
