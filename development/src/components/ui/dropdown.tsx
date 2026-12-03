@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
 
 interface DropdownItem {
   label: string;
@@ -28,7 +27,7 @@ export function Dropdown({
   const [triggerEl, setTriggerEl] = React.useState<HTMLElement | null>(null);
   const menuRef = React.useRef<HTMLUListElement>(null);
 
-  const close = () => setOpen(false);
+  const close = React.useCallback(() => setOpen(false), []);
 
   React.useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -73,7 +72,9 @@ export function Dropdown({
         tabIndex={0}
       >
         {React.cloneElement(
-          React.Children.only(trigger) as React.ReactElement<any>,
+          React.Children.only(trigger) as React.ReactElement<{
+            onClick?: (e: React.MouseEvent) => void;
+          }>,
           {
             onClick: (e: React.MouseEvent) => {
               e.stopPropagation();

@@ -377,8 +377,37 @@ body {
   animation: floatSlow 6s ease-in-out infinite;
 }
 
-/* Tailwind inline theme map (consumed by @theme inline in JS if needed) */
+/* Tailwind inline theme map — maps CSS variables to Tailwind theme keys */
 @theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-destructive: var(--destructive);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-insight-surface: var(--insight-surface);
+  --color-insight-border: var(--insight-border);
+  --color-learning: var(--learning);
+  --color-learning-accent: var(--learning-accent);
+  --color-lilac-subtle: var(--lilac-subtle);
+  --color-lilac-foreground: var(--lilac-foreground);
+  --color-brand-lilac: var(--brand-lilac);
+  --color-brand-mint: var(--brand-mint);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-mono);
   --radius-control: var(--radius-control);
   --radius-surface: var(--radius-surface);
   --radius-template: var(--radius-template);

@@ -3,9 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-interface CardProps extends React.HTMLAttributes<HTMLDivElement> {}
-
-export const Card = React.forwardRef<HTMLDivElement, CardProps>(
+export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
@@ -19,8 +17,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
 );
 Card.displayName = "Card";
 
-interface CardInsightProps extends React.HTMLAttributes<HTMLDivElement> {}
-export const CardInsight = React.forwardRef<HTMLDivElement, CardInsightProps>(
+export const CardInsight = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
@@ -34,8 +31,7 @@ export const CardInsight = React.forwardRef<HTMLDivElement, CardInsightProps>(
 );
 CardInsight.displayName = "CardInsight";
 
-interface CardLearningProps extends React.HTMLAttributes<HTMLDivElement> {}
-export const CardLearning = React.forwardRef<HTMLDivElement, CardLearningProps>(
+export const CardLearning = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}

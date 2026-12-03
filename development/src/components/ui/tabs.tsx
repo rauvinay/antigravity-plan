@@ -43,8 +43,10 @@ export function Tabs({
   );
 }
 
-interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {}
-export function TabsList({ className, ...props }: TabsListProps) {
+export function TabsList({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       role="tablist"
@@ -76,6 +78,7 @@ export function TabsTrigger({ className, value, ...props }: TabsTriggerProps) {
         active
           ? "bg-[var(--primary)] text-[var(--primary-text)] shadow-sm"
           : "text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]",
+        className,
       )}
       {...props}
     />

@@ -15,7 +15,7 @@ async function main() {
   // --------------------------------------------------------------------------
   // 1. Roles & Permissions (RBAC)
   // --------------------------------------------------------------------------
-  const modules: ModuleKey[] = [
+  const moduleKeys: ModuleKey[] = [
     "products_store",
     "smm_panel",
     "seo_suite",
@@ -34,15 +34,15 @@ async function main() {
 
   const rolePerms: Array<{ role: UserRole; module: ModuleKey; action: Action }> = [];
   for (const role of ["ADMIN", "STAFF", "USER"] as UserRole[]) {
-    for (const module of modules) {
+    for (const mod of moduleKeys) {
       for (const action of actions) {
         const isAdminStaff = role === "ADMIN" || role === "STAFF";
         const isUserWrite =
-          module === "billing_wallet" ||
-          module === "support_helpdesk" ||
-          module === "public_api";
+          mod === "billing_wallet" ||
+          mod === "support_helpdesk" ||
+          mod === "public_api";
         if (isAdminStaff || action === "read" || (role === "USER" && isUserWrite)) {
-          rolePerms.push({ role, module, action });
+          rolePerms.push({ role, module: mod, action });
         }
       }
     }
@@ -144,7 +144,7 @@ async function main() {
   const bcrypt = await import("bcryptjs");
   const passwordHash = await bcrypt.hash("admin123", 10);
 
-  const admin = await prisma.user.upsert({
+  const _admin = await prisma.user.upsert({
     where: { email: "admin@webservicers.example" },
     update: {},
     create: {
@@ -158,7 +158,7 @@ async function main() {
     },
   });
 
-  const demo = await prisma.user.upsert({
+  const _demo = await prisma.user.upsert({
     where: { email: "demo@webservicers.example" },
     update: {},
     create: {
