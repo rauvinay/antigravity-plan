@@ -273,7 +273,7 @@
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.5 (Settings, Backups & Updates)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 1 (S2, S3, S11)*
-- **Scope**: Remove all plaintext credential fields from `/admin/settings/*` (strict section allowlist, no path traversal), build `/admin/settings/localization` with **Dynamic Currency CRUD + Auto Exchange-Rate Sync (`currency.sync`)** and **Dynamic Language Manager + Auto Language Importer (using Central Hub `translation` APIs: Google Cloud Translation / DeepL / Azure Translator)**, secure `/api/admin/backups/*` (MySQL dump in schedules, no `.env` in unencrypted zips, real restore), and secure `/api/admin/updates/*` (no path traversal or `execSync` command injection, GitHub token from Integration Hub).
+- **Scope**: Remove all plaintext credential fields from `/admin/settings/*` (strict section allowlist, no path traversal), build `/admin/settings/localization` with **Dynamic Currency CRUD + Auto Exchange-Rate Sync (`currency.sync`)**, **Dynamic Language Manager + Auto Language Importer (using Central Hub `translation` APIs: Google Cloud Translation / DeepL / Azure Translator)**, and **Auto Geo-IP Currency & Language Detection** (saved user/cookie preference → Geo-IP/locale if enabled → Admin default fallback), secure `/api/admin/backups/*`, and secure `/api/admin/updates/*`.
 - **Verify**: Zero duplicate credential fields exist outside `/admin/integrations`; backup/update endpoints reject unauthenticated calls and unsafe paths.
 
 ---

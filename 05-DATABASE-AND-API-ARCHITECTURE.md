@@ -37,7 +37,7 @@ Keep all 62 existing models and 31 enums, and add/update the following for 100% 
    - Extend `AppModule` with `betaOnly`, `rolloutPercent` (`0–100`), `maintenanceMode`, and `ClientService` with `trialEndsAt`.
 10. **Dynamic Localization (`Language`) & Auto-Sync Currencies**:
     - `Language` (`languages`): `code` (unique, e.g., `"en"`, `"es"`, `"ar"`), `name`, `nativeName`, `rtl` (`Boolean`), `enabled` (`Boolean`), `isDefault` (`Boolean`), `translationsJson` (`Json`), `updatedAt`.
-    - Register `currency.sync` in `cron/tick.ts` to auto-refresh `Currency.exchangeRateToUsd` for all non-locked currencies, and expose `GET /api/localization/public` returning enabled `Currency` + `Language` lists for all Topbars.
+    - Register `currency.sync` in `cron/tick.ts` to auto-refresh `Currency.exchangeRateToUsd` for all non-locked currencies, and expose `GET /api/localization/public` returning enabled `Currency` + `Language` lists plus **resolved visitor defaults** (`saved cookie/user preference` → `Geo-IP country + Accept-Language match if enabled` → `Admin default language & currency`).
 
 ---
 
