@@ -81,7 +81,7 @@
   - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Mandates #3, #4, #6)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Broken Integrations & Search Icon Overlap)*
 - **Scope**:
-  - `A. Integrations` (`/admin/integrations` & `[id]`) + `/api/admin/integrations` & `/api/admin/integrations/test` (encrypted credential vault, distinct brand icons, multi-field state, live Test Connection).
+  - `A. Integrations` (`/admin/integrations`, `/admin/integrations/category/[category]`, & `[id]`) + `/api/admin/integrations` & `/api/admin/integrations/test`: dedicated category pages (`payment`, `auth`, `ai`, `mail`, `seo`, `smm`, `sms`, `storage`, `captcha`, `analytics`, `updater`), each with **`Active`** (enabled only) and **`All Modules`** (all available) tabs, encrypted credential vault, distinct brand icons, multi-field state, and live Test Connection.
   - `B. App & Modules` (`/admin/integrations/modules`) + `/api/admin/modules` & `/api/modules/public` (toggles for `products_store`, `smm_panel`, `seo_suite`, `support_helpdesk`, `billing_wallet`, `affiliates_resellers`, `ai_copilot`, `blog_cms`, `knowledge_base`, `public_api`).
 - **Verify**: Unauthenticated `/api/admin/*` returns `401`; credentials save encrypted in `db.integration`; toggling a module persists in MySQL and hides/shows its navigation & APIs.
 

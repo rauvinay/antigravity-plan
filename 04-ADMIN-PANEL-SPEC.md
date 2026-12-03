@@ -22,9 +22,14 @@
 
 Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 
-### 2.1 `A. Integrations` (`/admin/integrations` & `/admin/integrations/[id]`) — **Central Integration Hub**
+### 2.1 `A. Integrations` (`/admin/integrations`, `/admin/integrations/category/[category]`, `/admin/integrations/[id]`) — **Central Integration Hub**
 - **Single Source of Truth**: Every third-party credential in the entire platform lives **only** here (`db.integration` encrypted with AES-256-GCM, plus unified hub bridges to `db.paymentGateway` and `db.smmProvider`).
 - **Distinct Icon per Integration**: Every card renders its own brand SVG via `<IntegrationIcon slug={provider} />` (fixes search icon overlapping `"S"` in `"Search integrations..."` with `pl-9`).
+- **Category-Based Sub-Pages**:
+  - `/admin/integrations` acts as the Hub Overview / Category Directory (with quick counts of active vs total integrations per category), and **every category has its own dedicated page** (`/admin/integrations/category/[category]`, e.g., `payment`, `seo`, `ai`, `smm`, `auth`, `mail`, `sms`, `storage`, `captcha`, `analytics`, `updater`) so each page shows **only** the integrations belonging to that category (e.g., Payment Integrations shows only payment providers, Auth shows only OAuth/SSO providers, AI shows only LLM providers, Mail shows only email providers).
+  - **Two Sections / Tabs on Every Category Page**:
+    1. **`Active`** tab: Displays **only** the currently enabled/active integrations in that category for quick inspection, status checks, and configuration.
+    2. **`All Modules`** tab: Displays **all** available integrations/plugins in that category so admins can browse, enable, and configure additional integrations at any time.
 - **Categories (11)**:
   1. `Payment Gateways` (`stripe`, `paypal`, `razorpay`, `payu`, `cashfree`, `coinpayments`, `bank_manual`)
   2. `SEO Data Providers` (`dataforseo`, `seranking`, `semrush`, `ahrefs`, `serper`, `mangools`)
