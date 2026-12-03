@@ -61,13 +61,30 @@
 
 ---
 
-## 3. Target Tech Stack & External References
+## 3. Mandatory Technology Stack, cPanel Constraints & External References
+
+> **Hosting Target**: Shared/Cloud **cPanel (Node.js / Passenger)** — **one unified Next.js application**.
+
+### 3.1 Core Stack (Required)
+- **Next.js 15** (App Router), **React 19**, **TypeScript**, **Node.js**
+- **Tailwind CSS v4** (`@tailwindcss/postcss`), `globals.css` design tokens, `lucide-react` + custom integration SVGs
+- **MySQL 8 / MariaDB** with **Prisma ORM** (`^6.2.0`), `bcryptjs`, `crypto` (AES-256-GCM vault)
+
+### 3.2 Strict Prohibitions (cPanel Compatibility — DO NOT USE)
+- **NO** independently running frontend/backend servers (must be one unified Next.js App Router app).
+- **NO** requirement for Docker.
+- **NO** requirement for Redis (use MySQL `JobQueue` and `SeoResultCache` tables instead).
+- **NO** requirement for PostgreSQL.
+- **NO** requirement for a separate Go or Python service.
+- **NO** requirement for unrestricted root access (must run under standard cPanel user permissions).
+- **NO** reliance on unsupported background daemons (scheduled tasks must run via cPanel Cron calling `/api/cron/tick` with `CRON_SECRET`).
+- **NO** unnecessary port exposure (single HTTP port managed by cPanel/Passenger).
 
 | Layer | Technology |
 | :--- | :--- |
 | **Framework** | Next.js 15 (`App Router`, React 19, TypeScript 5.7 strict) |
 | **Styling** | Tailwind CSS v4 (`@tailwindcss/postcss`), `globals.css` design tokens, `lucide-react` + custom integration SVGs |
-| **Database & ORM** | MySQL 8+ with Prisma ORM (`^6.2.0`), `bcryptjs`, `crypto` (AES-256-GCM vault) |
+| **Database & ORM** | MySQL 8 / MariaDB with Prisma ORM (`^6.2.0`), `bcryptjs`, `crypto` (AES-256-GCM vault) |
 | **Auth & Security** | Opaque DB-backed `ws_session` cookies (SHA-256 hashed), RFC 6238 TOTP 2FA, OAuth 2.0 (Google/Microsoft/GitHub), granular `RolePermission` RBAC, Cloudflare Turnstile / reCAPTCHA server verification |
 | **SMM Engine** | **PerfectPanel API v2** (`https://demo.perfectpanel.com/api/v2`, form-urlencoded `POST`: `services`, `add`, `status`, `balance`, `refill`, `refill_status`, `cancel`) |
 | **SEO Suite** | Inspired by **OpenSEO** (`https://github.com/every-app/open-seo`): DataForSEO / Serper / SE Ranking waterfall with SHA-256 result caching, daily/monthly budget caps, GSC/GA4 sync, technical site crawler, AI visibility prompt tracking, and authenticated MCP server (`/api/seo/mcp/[projectId]`) |
