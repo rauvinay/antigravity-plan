@@ -11,8 +11,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { Menu, ShoppingCart, User as UserIcon, LayoutDashboard, Shield, ChevronDown, X } from "lucide-react";
-import { IntegrationIcon } from "@/components/icons/IntegrationIcon";
+import { Menu, ShoppingCart, ChevronDown, X } from "lucide-react";
 
 interface NavbarProps {}
 
@@ -40,8 +39,7 @@ export function Navbar() {
 
   React.useEffect(() => {
     const loadNav = async () => {
-      const [navRes, settingsRes, sessionRes] = await Promise.all([
-        fetch("/api/navigation"),
+      const [navRes, sessionRes] = await Promise.all([
         fetch("/api/navigation"),
         fetch("/api/auth/me"),
       ]);
@@ -139,7 +137,6 @@ export function Navbar() {
 
               // Module-gated items
               if (item.module) {
-                // Check via client-side module gating (simplified - in production this would be SSR)
                 return (
                   <Link
                     key={item.id}
@@ -178,25 +175,25 @@ export function Navbar() {
                     <Link href="/admin" className="font-mono-label text-xs px-3 py-2 rounded-md bg-[var(--ws-brand-lilac-deep)] text-white hover:bg-[#4d55c2] transition-colors">
                       Admin Console
                     </Link>
-                    <Link href="/dashboard" className="font-mono-label text-xs px-3 py-2 rounded-md bg-[var(--ws-secondary)] text-[var(--ws-foreground)] hover:bg-[#e7e5ea] transition-colors">
+                    <Link href="/dashboard" className="font-mono-label text-xs px-3 py-2 rounded-md bg-[var(--secondary)] text-[var(--ws-foreground)] hover:bg-[#e7e5ea] transition-colors">
                       Dashboard
                     </Link>
                     <div className="relative">
-                      <button className="flex items-center gap-2 p-1.5 rounded-full hover:bg-[var(--ws-secondary)] transition-colors">
-                        <div className="w-7 h-7 rounded-full bg-[var(--ws-brand-lilac-deep)] flex items-center justify-center text-[var(--ws-primary-text)] text-[10px] font-bold">
+                      <button className="flex items-center gap-2 p-1.5 rounded-full hover:bg-[var(--secondary)] transition-colors">
+                        <div className="w-7 h-7 rounded-full bg-[var(--ws-brand-lilac-deep)] flex items-center justify-center text-white text-[10px] font-bold">
                           {initials}
                         </div>
                         <span className="hidden md:inline font-mono-label text-xs text-[var(--ws-foreground)]">{session?.name || session?.email}</span>
                         <ChevronDown size={14} />
                       </button>
                       <div className="absolute right-0 mt-2 w-48 glass-pill rounded-[var(--radius-surface)] p-2 shadow-[var(--overlay-shadow)] z-50">
-                        <Link href="/dashboard" className="block px-3 py-2 font-mono-label text-xs text-[var(--ws-foreground)] hover:bg-[var(--ws-secondary)] rounded-md">
+                        <Link href="/dashboard" className="block px-3 py-2 font-mono-label text-xs text-[var(--ws-foreground)] hover:bg-[var(--secondary)] rounded-md">
                           Dashboard
                         </Link>
-                        <Link href="/dashboard/orders" className="block px-3 py-2 font-mono-label text-xs text-[var(--ws-foreground)] hover:bg-[var(--ws-secondary)] rounded-md">
+                        <Link href="/dashboard/orders" className="block px-3 py-2 font-mono-label text-xs text-[var(--ws-foreground)] hover:bg-[var(--secondary)] rounded-md">
                           Orders
                         </Link>
-                        <button onClick={() => fetch("/api/auth/logout", { method: "POST" }).then(() => window.location.reload())} className="w-full text-left px-3 py-2 font-mono-label text-xs text-[var(--ws-destructive)] hover:bg-[var(--ws-danger-subtle)] rounded-md">
+                        <button onClick={() => fetch("/api/auth/logout", { method: "POST" }).then(() => window.location.reload())} className="w-full text-left px-3 py-2 font-mono-label text-xs text-[var(--destructive)] hover:bg-[var(--danger-subtle)] rounded-md">
                           Sign out
                         </button>
                       </div>
@@ -204,21 +201,21 @@ export function Navbar() {
                   </>
                 ) : (
                   <div className="relative">
-                    <button className="flex items-center gap-2 p-1.5 rounded-full hover:bg-[var(--ws-secondary)] transition-colors">
-                      <div className="w-7 h-7 rounded-full bg-[var(--ws-brand-lilac-deep)] flex items-center justify-center text-[var(--ws-primary-text)] text-[10px] font-bold">
+                    <button className="flex items-center gap-2 p-1.5 rounded-full hover:bg-[var(--secondary)] transition-colors">
+                      <div className="w-7 h-7 rounded-full bg-[var(--ws-brand-lilac-deep)] flex items-center justify-center text-white text-[10px] font-bold">
                         {initials}
                       </div>
                       <span className="hidden md:inline font-mono-label text-xs text-[var(--ws-foreground)]">{session?.name || session?.email}</span>
                       <ChevronDown size={14} />
                     </button>
                     <div className="absolute right-0 mt-2 w-48 glass-pill rounded-[var(--radius-surface)] p-2 shadow-[var(--overlay-shadow)] z-50">
-                      <Link href="/dashboard" className="block px-3 py-2 font-mono-label text-xs text-[var(--ws-foreground)] hover:bg-[var(--ws-secondary)] rounded-md">
+                      <Link href="/dashboard" className="block px-3 py-2 font-mono-label text-xs text-[var(--ws-foreground)] hover:bg-[var(--secondary)] rounded-md">
                         Dashboard
                       </Link>
-                      <Link href="/dashboard/orders" className="block px-3 py-2 font-mono-label text-xs text-[var(--ws-foreground)] hover:bg-[var(--ws-secondary)] rounded-md">
+                      <Link href="/dashboard/orders" className="block px-3 py-2 font-mono-label text-xs text-[var(--ws-foreground)] hover:bg-[var(--secondary)] rounded-md">
                         Orders
                       </Link>
-                      <button onClick={() => fetch("/api/auth/logout", { method: "POST" }).then(() => window.location.reload())} className="w-full text-left px-3 py-2 font-mono-label text-xs text-[var(--ws-destructive)] hover:bg-[var(--ws-danger-subtle)] rounded-md">
+                      <button onClick={() => fetch("/api/auth/logout", { method: "POST" }).then(() => window.location.reload())} className="w-full text-left px-3 py-2 font-mono-label text-xs text-[var(--destructive)] hover:bg-[var(--danger-subtle)] rounded-md">
                         Sign out
                       </button>
                     </div>
@@ -227,7 +224,7 @@ export function Navbar() {
               )
             ) : (
               <div className="flex items-center gap-2">
-                <Link href="/login" className="font-mono-label text-xs px-3 py-2 rounded-md text-[var(--ws-text-secondary)] hover:bg-[var(--ws-secondary)] hover:text-[var(--ws-foreground)] transition-colors">
+                <Link href="/login" className="font-mono-label text-xs px-3 py-2 rounded-md text-[var(--ws-text-secondary)] hover:bg-[var(--secondary)] hover:text-[var(--ws-foreground)] transition-colors">
                   Sign in
                 </Link>
                 <Link href="/talk-to-an-expert?ref=nav" className="font-mono-label text-xs px-3 py-2 rounded-md bg-[var(--ws-brand-lilac-deep)] text-white hover:bg-[#4d55c2] transition-colors">
@@ -266,7 +263,7 @@ export function Navbar() {
                 const children = childItems.filter((c) => c.parentId === item.id);
                 if (children.length > 0) {
                   return (
-                    <div key={item.id} className="border-b border-[var(--ws-border)] pb-3">
+                    <div key={item.id} className="border-b border-[var(--ws-border-container)] pb-3">
                       <Link href={item.href} className="block font-mono-label text-xs text-[var(--ws-foreground)] py-2">
                         {item.label}
                       </Link>
@@ -286,12 +283,12 @@ export function Navbar() {
                   </Link>
                 );
               })}
-              <div className="pt-4 border-t border-[var(--ws-border)]">
+              <div className="pt-4 border-t border-[var(--ws-border-container)]">
                 {isLoggedIn ? (
                   <>
                     <Link href="/dashboard" className="block font-mono-label text-xs text-[var(--ws-foreground)] py-2">Dashboard</Link>
                     {isAdminStaff && <Link href="/admin" className="block font-mono-label text-xs text-[var(--ws-foreground)] py-2">Admin Console</Link>}
-                    <button onClick={() => fetch("/api/auth/logout", { method: "POST" }).then(() => window.location.reload())} className="w-full text-left block font-mono-label text-xs text-[var(--ws-destructive)] py-2">Sign out</button>
+                    <button onClick={() => fetch("/api/auth/logout", { method: "POST" }).then(() => window.location.reload())} className="w-full text-left block font-mono-label text-xs text-[var(--destructive)] py-2">Sign out</button>
                   </>
                 ) : (
                   <>
