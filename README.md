@@ -1,0 +1,15 @@
+# WebServicers — Antigravity REA & Master Rebuild Plan
+
+Exhaustive Reverse Engineering Analysis (REA) and production-ready rebuild specification for **WebServicers**, preserving 100% visual & UI/UX parity while eliminating all mock data, security vulnerabilities, and architectural fragmentation.
+
+## Plan Documents
+
+| # | Document | Description |
+| :--- | :--- | :--- |
+| 00 | [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) | Architecture mandates, `development/` vs `production/` separation, Central Integration Hub, App & Modules toggle system, tech stack, env vars, and autonomous build order. |
+| 01 | [01-EXACT-UI-UX-DESIGN-SYSTEM.md](./01-EXACT-UI-UX-DESIGN-SYSTEM.md) | Exact CSS tokens, hex/OKLCH colors, typography, spacing, radii, shadows, animations, responsive breakpoints, UI primitives, shell geometry, and integration icon system. |
+| 02 | [02-PUBLIC-FRONTEND-SPEC.md](./02-PUBLIC-FRONTEND-SPEC.md) | Database-driven Navbar/Footer, session-aware auth header, dynamic `/services/[slug]` product pages, `/cart` & direct `/checkout`, auth, tools, blog, KB, legal, and installer. |
+| 03 | [03-USER-DASHBOARD-SPEC.md](./03-USER-DASHBOARD-SPEC.md) | Full Customer Portal (`/dashboard/*`), PerfectPanel v2 SMM Panel, 16 SEO Workspace + 10 Direct SEO pages (OpenSEO architecture), billing, support, affiliates, and profile. |
+| 04 | [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) | Unified Admin Console (`/admin/*`), Central Integration Hub (`A. Integrations` + `B. App & Modules`), de-duplicated Settings, SMM Manager, SEO Suite, backups, and OTA updates. |
+| 05 | [05-DATABASE-AND-API-ARCHITECTURE.md](./05-DATABASE-AND-API-ARCHITECTURE.md) | Full Prisma MySQL schema, API contracts, RBAC/Auth/Crypto security rules, PerfectPanel v2 & OpenSEO integration specs, cron/worker wiring, and mock-data replacement map. |
+| 06 | [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) | Exhaustive audit of security vulnerabilities, broken routes, dead controls, UI bugs, and missing production features. |

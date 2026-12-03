@@ -1,0 +1,113 @@
+# 04 — Admin Panel Specification (`/admin/*`)
+
+> **Core Mandate**: Every Admin page must be protected by server-side `ADMIN`/`STAFF` session + granular `RolePermission` RBAC, backed 100% by MySQL/Prisma (zero `__wsAdminStore` in-memory volatility, zero hardcoded `INITIAL_*` arrays), with **all credentials centralized** in the Integration Hub and **all platform systems controllable** via the App & Modules toggle page.
+
+---
+
+## 1. Admin Shell, Sidebar & Topbar (`AdminShell`, `AdminSidebar`, `AdminTopbar`)
+
+- **Auth Guard (`(admin)/layout.tsx`)**: Server-side check of `ws_session`; must be `ACTIVE` user with `role: ADMIN | STAFF` (else redirect to `/login?redirect=/admin`).
+- **Desktop Sidebar (`workspace-rail`, `244px`)**: Docked open at `>= 1025px` (matching `/dashboard`), drawer on mobile.
+- **Topbar (`44px`)**: Breadcrumb `Admin HQ > {pageTitle}`, live queue count pills (fetched from `/api/admin/overview`, never hardcoded `12` / `5`), `Search (⌘K)` Command Palette, `Ask Loon` Copilot drawer (wired to `POST /api/copilotkit` with `scope: "admin"`, never hardcoded reply string), Language/Currency/Theme switchers, live Notifications Bell (`GET /api/admin/notifications`), and dynamic Profile avatar (from `GET /api/auth/me`, never hardcoded `"AD"` / `"ops@webservicers.io"`).
+- **Sidebar Navigation Fixes**:
+  - Eliminate all **duplicate React `key={item.href}`** collisions (`/admin/integrations`, `/admin/api-keys`, `/admin/settings/auth`, `/admin/settings/invoicing`, `/admin/settings/notifications`, `/admin/announcements`, `/admin/logs`, `/admin/products/addons`).
+  - Fix misplaced links (`Domains & Servers` and `Provisioning` pointing to `dataforseo`/`stripe`).
+  - Fix `/admin/kb` redirect (point to `/admin/support/kb`, not `/admin/store/pages`).
+  - Point Support Inbox directly to real `/admin/inbox` (remove mock `/admin/support/inbox`).
+  - Add missing sidebar links for **SMM Manager** (`/admin/smm/*`) and **SEO Suite** (`/admin/seo/*`), all gated by enabled `AppModule`s.
+
+---
+
+## 2. Integrations & App Modules (New Required Architecture)
+
+Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
+
+### 2.1 `A. Integrations` (`/admin/integrations` & `/admin/integrations/[id]`) — **Central Integration Hub**
+- **Single Source of Truth**: Every third-party credential in the entire platform lives **only** here (`db.integration` encrypted with AES-256-GCM, plus unified hub bridges to `db.paymentGateway` and `db.smmProvider`).
+- **Distinct Icon per Integration**: Every card renders its own brand SVG via `<IntegrationIcon slug={provider} />` (fixes search icon overlapping `"S"` in `"Search integrations..."` with `pl-9`).
+- **Categories (11)**:
+  1. `Payment Gateways` (`stripe`, `paypal`, `razorpay`, `payu`, `cashfree`, `coinpayments`, `bank_manual`)
+  2. `SEO Data Providers` (`dataforseo`, `seranking`, `semrush`, `ahrefs`, `serper`, `mangools`)
+  3. `AI / LLM Providers` (`openai`, `anthropic`, `gemini`, `openrouter`, `grok`, `mistral`)
+  4. `SMM Panels` (links/manages `SmmProvider` API URL + `apiKeyEnc` via PerfectPanel v2)
+  5. `OAuth & SSO` (`google`, `microsoft`, `github`)
+  6. `Email / SMTP` (`smtp`, `sendgrid`, `mailgun`, `ses`, `mailchimp`)
+  7. `SMS / OTP` (`twilio`, `vonage`)
+  8. `Cloud Storage` (`local`, `r2`, `s3`, `ftp`)
+  9. `Captcha / Bot Shield` (`turnstile`, `recaptcha`, `hcaptcha`)
+  10. `Analytics & Search` (`gsc`, `ga4`)
+  11. `Release & Updater` (`github` token for OTA updates)
+- **Detail Drawer / Page (`/admin/integrations/[id]`)**:
+  - Loads masked config from `GET /api/admin/integrations?category=...&provider=...`.
+  - Uses proper per-field state (`Record<string, string>` — fixing the `extraField1` shared-state bug).
+  - Saves encrypted config via `PATCH /api/admin/integrations` (fixes wrong `POST /api/admin/settings` call).
+  - Includes live **`Test Connection`** button (`POST /api/admin/integrations/test`) that performs a real upstream health check (e.g., Stripe `GET /v1/balance`, DataForSEO sandbox/user info, PerfectPanel `action=balance`, SMTP `verify()`).
+  - Delete static stub pages `/admin/integrations/stripe` and `/admin/integrations/dataforseo` so `[id]` handles all providers uniformly.
+
+### 2.2 `B. App & Modules` (`/admin/integrations/modules`) — **Module Toggle System**
+- Backed by `AppModule` table (`GET/PATCH /api/admin/modules`).
+- Allows enabling/disabling entire platform systems with one toggle + optional module settings:
+  1. **`products_store`** — Public Services Storefront, Cart, Checkout & Agency Orders
+  2. **`smm_panel`** — SMM Services, New Order & PerfectPanel Sync
+  3. **`seo_suite`** — Client SEO Workspace, Free Tools, Site Audits & MCP Server
+  4. **`support_helpdesk`** — Tickets, Unified Inbox, Canned Replies & Departments
+  5. **`billing_wallet`** — Invoices, Wallet Top-ups, Subscriptions & Cash Vault
+  6. **`affiliates_resellers`** — Affiliate Links, Payouts & Reseller API
+  7. **`ai_copilot`** — Loon AI Copilot (Admin & User)
+  8. **`blog_cms`** — Public Blog & CMS Pages
+  9. **`knowledge_base`** — Public & Support Knowledge Base
+  10. **`public_api`** — External REST / MCP API Access
+- **Behavior**: Disabling a module immediately hides its nav links in `AdminSidebar`, `DashboardSidebar`, `Navbar`, `Footer`, and Command Palette, and returns `503 Module Disabled` on its routes/APIs.
+
+---
+
+## 3. Domain-by-Domain Admin Screens (100% Prisma-Backed)
+
+### 3.1 Overview, Analytics, Incidents & AI
+- **`/admin` (Operations Overview)**: `GET /api/admin/overview` aggregating real Prisma `Invoice` (`PAID` revenue, `UNPAID`/`OVERDUE` receivables), `Order`, `SmmOrder`, `User`, and live `GET /api/health/readiness` + `Integration` status.
+- **`/admin/reports` (`/admin/analytics` redirect)**: Real monthly revenue/order aggregations from `Invoice` & `Order` + working CSV download (`Content-Type: text/csv`).
+- **`/admin/incidents`**: Real `Incident` model CRUD (create, update status, resolve).
+- **`/admin/ai/copilot`**: Configures **non-secret** Loon Copilot settings (`enabled`, default `provider` dropdown from enabled `ai` integrations, `model`, `temperature`, `maxTokens`, `systemPrompt`) + link to Integration Hub for API keys.
+
+### 3.2 Clients, Leads, Affiliates, KYC, GDPR & Staff
+- **`/admin/customers` & `/admin/customers/leads`**: Real `Lead` CRUD (`GET/POST/PATCH /api/crm/leads`), stage transitions (`NEW -> CONTACTED -> QUALIFIED -> CONVERTED -> LOST`), and `"Convert to Client"` creating a `User` + welcome email.
+- **`/admin/customers/registered` & `/admin/customers/registered/[id]`**:
+  - List: `GET /api/admin/customers` (real `User` rows, `BalanceMovement` sum, `Order` count, `supportPin`, `trustScore`, `status`).
+  - Detail `[id]` (12 tabs): Fetches `GET /api/admin/customers/[id]` (never hardcoded `MOCK_CLIENT`), enables Profile editing (`PATCH /api/admin/customers/[id]`), real Wallet Credit/Debit (`BalanceMovement`), Create Invoice, Notes, Audit Logs, 2FA Reset, and real Admin Impersonation (`POST /api/admin/impersonate` verified by `session.ts`). Fix `+$${amount}` double-dollar typo.
+- **`/admin/affiliates` (`/admin/customers/partners` merged/redirected)**: Real Prisma `AffiliatePartner`, `AffiliatePayout`, and `ReferralOrder` tables.
+- **`/admin/customers/kyc`**: Wired to `GET/PATCH /api/crm/kyc` (`KycDocument` + `User.kycStatus`).
+- **`/admin/customers/gdpr`**: Wired to `GET/POST /api/crm/gdpr` + `gdpr_delete` worker (real user export & anonymization/deletion).
+- **`/admin/staff` & `/admin/staff/roles`**: Wired to `GET/POST/PATCH /api/admin/staff` and `Role` / `RolePermission` matrix CRUD.
+
+### 3.3 Products, Services, Orders, Billing & Checkout
+- **`/admin/products`, `products/new`, `products/[id]`, `categories`, `addons`, `requirements`**:
+  - All wired to Prisma `Product`, `ProductPackage`, `ProductAddon`, `ProductRequirement`, `Category` via `/api/admin/products` (replacing `__wsAdminStore`).
+  - Fix `custom_` vs `custom_req_` ID prefix mismatch in `products/[id]`, auto-clear other tiers when toggling `isPopular`, fix clipped `"Set Draft"` action button, and trigger Next.js `revalidatePath("/services")` + `revalidatePath("/services/[slug]")` on save so public storefront updates immediately.
+- **`/admin/orders`, `orders/new`, `orders/[id]`, `orders/cancellations`, `orders/abandoned-checkouts`**:
+  - All wired to Prisma `Order`, `OrderItem`, `OrderConversation`, `CancellationRequest`, `CartSession` (abandoned).
+  - `/admin/services`, `transfers`, `updowngrades`: Wired to `ClientService` with real proration calculation.
+- **`/admin/checkout` & `/admin/payment-gateways`**:
+  - Manages checkout UX settings (guest checkout, tax display, invoice auto-generation) and gateway enablement/fees/min-max/country rules (`db.paymentGateway`), **without** duplicate API key/secret fields (links to Integration Hub).
+  - Fix custom gateway `.zip` upload to send `multipart/form-data` (verified by `ADMIN`, no unsafe `vm` execution).
+- **`/admin/billing/invoices`, `invoices/new`, `subscriptions`, `cash`, `coupons`, `payments/*`**:
+  - All wired to Prisma `Invoice`, `InvoiceItem`, `ClientService`, `CashVault`, `Coupon`, `PaymentEvent`.
+
+### 3.4 SMM Manager (`/admin/smm/*`) & SEO Suite (`/admin/seo/*`)
+- **`/admin/smm/*`**:
+  - `orders`: Real `SmmOrder` table + `Retry Dispatch` / `Sync Status` / `Refund` actions via `perfectpanel.ts`.
+  - `services` & `categories`: Real `SmmService` CRUD + bulk margin update.
+  - `providers`: Manages provider **non-secret** settings (name, base URL, default markup %) and links to Integration Hub for `apiKeyEnc` (or stores via unified vault) + live `Test Balance` (`action=balance`).
+  - `import`: Fetches live catalog from PerfectPanel `action=services`, previews margin markup, and bulk-upserts into `SmmService`.
+- **`/admin/seo/*`**:
+  - `api` & `data-sources`: **Remove duplicate API key fields**; instead configure provider waterfall order, enable/disable per-feature, and link to Integration Hub for credentials.
+  - `limits`: Wired to `SeoProviderBudget` (`dailyCapUsd`, `monthlyCapUsd`, per-tier user quotas).
+  - `health` & `operations`: Real `SeoAudit` / `SeoPromptRun` / `SeoResultCache` telemetry and error logs.
+
+### 3.5 Support, CMS, Automation, Settings, Backups & Updates
+- **`/admin/inbox`**: Real `GET/POST/PATCH /api/admin/inbox` (`Lead` + `Ticket` unified view).
+- **`/admin/support/{tickets,kb,canned,fields,statuses,bulk-notifications}`**: Wired to Prisma `Ticket`, `KnowledgeBase`, `PredefinedReply`, `Setting`, `Notification`.
+- **`/admin/store`, `store/pages`, `blog`, `navigation`, `media`**: Wired to `Setting`, `Page`, `BlogPost`, `NavigationItem`, `Media` + `storage.ts` (real file uploads).
+- **`/admin/automation`**: Wired to `GET/POST /api/admin/automation` (`JobQueue` + `cron/tick` trigger + dead-letter retry).
+- **`/admin/logs` & `/admin/health`**: Wired to `AuditLog` and `GET /api/health/readiness` (real DB, storage, queue, and integration status).
+- **`/admin/settings/*`**: Remove all plaintext credential fields (`auth` secrets, `notifications` SMTP/API keys, `security` Turnstile secret, `developer` Master API key); keep only non-secret operational settings, protected by `requireAuth(["ADMIN"])` and strict section allowlist (no path traversal).
+- **`/admin/maintenance/backups` & `updates`**: Protected by `requireAuth(["ADMIN"])`, fix SQLite `dev.db` reference in scheduled backups to use MySQL `dumpDatabaseToSql()`, implement real DB restore, fix path traversal & command injection in `updates/upload`, and pull GitHub/S3 tokens from Central Integration Hub.
