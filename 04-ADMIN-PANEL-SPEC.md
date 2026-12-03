@@ -46,11 +46,11 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 - **Single Source of Truth (SMM Providers Exempted)**: Every third-party credential in the platform lives **only** here (`db.integration` encrypted with AES-256-GCM, plus unified hub bridge to `db.paymentGateway`). **Exception**: SMM Panel providers (`db.smmProvider`) are **exempted** from `/admin/integrations` and managed directly inside **Admin → SMM Management → Providers** (`/admin/smm/providers`).
 - **Distinct Icon per Integration**: Every card renders its own brand SVG via `<IntegrationIcon slug={provider} />` (fixes search icon overlapping `"S"` in `"Search integrations..."` with `pl-9`).
 - **Category-Based Sub-Pages**:
-  - `/admin/integrations` acts as the Hub Overview / Category Directory (with quick counts of active vs total integrations per category), and **every category has its own dedicated page** (`/admin/integrations/category/[category]`, e.g., `payment`, `seo`, `ai`, `auth`, `mail`, `sms`, `storage`, `captcha`, `analytics`, `updater`) so each page shows **only** the integrations belonging to that category (e.g., Payment Integrations shows only payment providers, Auth shows only OAuth/SSO providers, AI shows only LLM providers, Mail shows only email providers).
+  - `/admin/integrations` acts as the Hub Overview / Category Directory (with quick counts of active vs total integrations per category), and **every category has its own dedicated page** (`/admin/integrations/category/[category]`, e.g., `payment`, `seo`, `ai`, `auth`, `mail`, `sms`, `storage`, `captcha`, `analytics`, `updater`, `translation`) so each page shows **only** the integrations belonging to that category (e.g., Payment Integrations shows only payment providers, Auth shows only OAuth/SSO providers, AI shows only LLM providers, Mail shows only email providers).
   - **Two Sections / Tabs on Every Category Page**:
     1. **`Active`** tab: Displays **only** the currently enabled/active integrations in that category for quick inspection, status checks, and configuration.
     2. **`All Modules`** tab: Displays **all** available integrations/plugins in that category so admins can browse, enable, and configure additional integrations at any time.
-- **Categories (10)**:
+- **Categories (11)**:
   1. `Payment Gateways` (`stripe`, `paypal`, `razorpay`, `payu`, `cashfree`, `coinpayments`, `bank_manual`)
   2. `SEO Data Providers` (`dataforseo`, `seranking`, `semrush`, `ahrefs`, `serper`, `mangools`)
   3. `AI / LLM Providers` (`openai`, `anthropic`, `gemini`, `openrouter`, `grok`, `mistral`)
@@ -61,6 +61,7 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
   8. `Captcha / Bot Shield` (`turnstile`, `recaptcha`, `hcaptcha`)
   9. `Analytics & Search` (`gsc`, `ga4`)
   10. `Release & Updater` (`github` token for OTA updates)
+  11. `Translation / Localization` (`google_translate` [Google Cloud Translation API], `deepl` [DeepL API], `azure_translator` [Azure AI Translator])
 - **Detail Drawer / Page (`/admin/integrations/[id]`)**:
   - Loads masked config from `GET /api/admin/integrations?category=...&provider=...`.
   - Uses proper per-field state (`Record<string, string>` — fixing the `extraField1` shared-state bug).
@@ -150,5 +151,5 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 - **`/admin/settings/*`**: Remove all plaintext credential fields (`auth` secrets, `notifications` SMTP/API keys, `security` Turnstile secret, `developer` Master API key); keep only non-secret operational settings, protected by `requireAuth(["ADMIN"])` and strict section allowlist (no path traversal).
   - **Localization & Currency (`/admin/settings/localization`)**:
     - **Currencies (`Currency`)**: Add, edit, enable/disable, and remove any ISO-4217 currency (no fixed 3–4 limit), with a **Sync Exchange Rates** button + scheduled `currency.sync` cron job that auto-updates `exchangeRateToUsd` from a live FX feed (plus optional manual rate lock).
-    - **Languages & Auto Importer (`Language`)**: Enable/disable any language dynamically, plus an **Auto Language Importer** that generates/imports a full UI dictionary from the base English strings (via JSON upload or Central Hub AI translation) so any new language works across Public, Dashboard, and Admin Topbars immediately.
+    - **Languages & Auto Importer (`Language`)**: Enable/disable any language dynamically, plus an **Auto Language Importer** that batch-translates the base English UI dictionary via the enabled **`translation` integration** in Central Integration Hub (`Google Cloud Translation`, `DeepL`, or `Azure Translator`, with optional JSON upload or AI fallback) so any new language works across Public, Dashboard, and Admin Topbars immediately.
 - **`/admin/maintenance/backups` & `updates`**: Protected by `requireAuth(["ADMIN"])`, fix SQLite `dev.db` reference in scheduled backups to use MySQL `dumpDatabaseToSql()`, implement real DB restore, fix path traversal & command injection in `updates/upload`, and pull GitHub/S3 tokens from Central Integration Hub.

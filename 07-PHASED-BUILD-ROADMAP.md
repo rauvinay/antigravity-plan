@@ -82,7 +82,7 @@
   - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Mandates #3, #4, #6)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Broken Integrations & Search Icon Overlap)*
 - **Scope**:
-  - `A. Integrations` (`/admin/integrations`, `/admin/integrations/category/[category]`, & `[id]`) + `/api/admin/integrations` & `/api/admin/integrations/test`: dedicated category pages (`payment`, `auth`, `ai`, `mail`, `seo`, `sms`, `storage`, `captcha`, `analytics`, `updater` — **SMM Providers exempted**), each with **`Active`** (enabled only) and **`All Modules`** (all available) tabs, encrypted credential vault, distinct brand icons, multi-field state, and live Test Connection.
+  - `A. Integrations` (`/admin/integrations`, `/admin/integrations/category/[category]`, & `[id]`) + `/api/admin/integrations` & `/api/admin/integrations/test`: dedicated category pages (`payment`, `auth`, `ai`, `mail`, `seo`, `sms`, `storage`, `captcha`, `analytics`, `updater`, `translation` [Google Cloud Translation, DeepL, Azure Translator] — **SMM Providers exempted**), each with **`Active`** (enabled only) and **`All Modules`** (all available) tabs, encrypted credential vault, distinct brand icons, multi-field state, and live Test Connection.
   - `B. App & Modules` (`/admin/integrations/modules`) + `/api/admin/modules` & `/api/modules/public` (toggles for `products_store`, `smm_panel`, `seo_suite`, `support_helpdesk`, `billing_wallet`, `affiliates_resellers`, `ai_copilot`, `blog_cms`, `knowledge_base`, `public_api`).
 - **Verify**: Unauthenticated `/api/admin/*` returns `401`; credentials save encrypted in `db.integration`; toggling a module persists in MySQL and hides/shows its navigation & APIs.
 
@@ -273,7 +273,7 @@
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.5 (Settings, Backups & Updates)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 1 (S2, S3, S11)*
-- **Scope**: Remove all plaintext credential fields from `/admin/settings/*` (strict section allowlist, no path traversal), build `/admin/settings/localization` with **Dynamic Currency CRUD + Auto Exchange-Rate Sync (`currency.sync`)** and **Dynamic Language Manager + Auto Language Importer (enable/disable)**, secure `/api/admin/backups/*` (MySQL dump in schedules, no `.env` in unencrypted zips, real restore), and secure `/api/admin/updates/*` (no path traversal or `execSync` command injection, GitHub token from Integration Hub).
+- **Scope**: Remove all plaintext credential fields from `/admin/settings/*` (strict section allowlist, no path traversal), build `/admin/settings/localization` with **Dynamic Currency CRUD + Auto Exchange-Rate Sync (`currency.sync`)** and **Dynamic Language Manager + Auto Language Importer (using Central Hub `translation` APIs: Google Cloud Translation / DeepL / Azure Translator)**, secure `/api/admin/backups/*` (MySQL dump in schedules, no `.env` in unencrypted zips, real restore), and secure `/api/admin/updates/*` (no path traversal or `execSync` command injection, GitHub token from Integration Hub).
 - **Verify**: Zero duplicate credential fields exist outside `/admin/integrations`; backup/update endpoints reject unauthenticated calls and unsafe paths.
 
 ---
