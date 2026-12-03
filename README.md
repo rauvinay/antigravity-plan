@@ -13,3 +13,4 @@ Exhaustive Reverse Engineering Analysis (REA) and production-ready rebuild speci
 | 04 | [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) | Unified Admin Console (`/admin/*`), Central Integration Hub (`A. Integrations` + `B. App & Modules`), de-duplicated Settings, SMM Manager, SEO Suite, backups, and OTA updates. |
 | 05 | [05-DATABASE-AND-API-ARCHITECTURE.md](./05-DATABASE-AND-API-ARCHITECTURE.md) | Full Prisma MySQL schema, API contracts, RBAC/Auth/Crypto security rules, PerfectPanel v2 & OpenSEO integration specs, cron/worker wiring, and mock-data replacement map. |
 | 06 | [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) | Exhaustive audit of security vulnerabilities, broken routes, dead controls, UI bugs, and missing production features. |
+| 07 | [07-PHASED-BUILD-ROADMAP.md](./07-PHASED-BUILD-ROADMAP.md) | **8-Phase Milestone Build Plan** dividing the full-stack rebuild into sequential, verifiable milestones (Phase 1–8). |

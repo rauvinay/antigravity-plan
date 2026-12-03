@@ -15,6 +15,7 @@
 | [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) | Page-by-page spec for the Unified Admin Console (`/admin/*`), Central Integration Hub, App & Modules Toggle System, and Operations. |
 | [05-DATABASE-AND-API-ARCHITECTURE.md](./05-DATABASE-AND-API-ARCHITECTURE.md) | Full Prisma MySQL schema, API contract inventory, RBAC/Auth/Crypto security rules, PerfectPanel v2 & OpenSEO integration specs, and mock-to-DB mapping. |
 | [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) | Exhaustive audit of every security vulnerability, broken route, dead button, duplicate credential form, and missing production feature. |
+| [07-PHASED-BUILD-ROADMAP.md](./07-PHASED-BUILD-ROADMAP.md) | **8-Phase Milestone Build Plan** dividing the full-stack rebuild into incremental, verifiable phases (Phase 1 through Phase 8). |
 
 ---
 
