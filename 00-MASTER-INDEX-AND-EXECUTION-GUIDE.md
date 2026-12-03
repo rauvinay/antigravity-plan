@@ -75,7 +75,6 @@
 - **NO** requirement for Docker.
 - **NO** requirement for Redis (use MySQL `JobQueue` and `SeoResultCache` tables instead).
 - **NO** requirement for PostgreSQL.
-- **NO** requirement for a separate Go or Python service.
 - **NO** requirement for unrestricted root access (must run under standard cPanel user permissions).
 - **NO** reliance on unsupported background daemons (scheduled tasks must run via cPanel Cron calling `/api/cron/tick` with `CRON_SECRET`).
 - **NO** unnecessary port exposure (single HTTP port managed by cPanel/Passenger).

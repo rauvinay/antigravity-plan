@@ -2,7 +2,7 @@
 
 Exhaustive Reverse Engineering Analysis (REA) and production-ready rebuild specification for **WebServicers**, preserving 100% visual & UI/UX parity while eliminating all mock data, security vulnerabilities, and architectural fragmentation.
 
-> **Mandatory Stack (cPanel-Ready)**: One unified **Next.js 15 + React 19 + TypeScript + Node.js + Tailwind CSS v4 + MySQL 8 / MariaDB + Prisma ORM** application. **No** separate backend servers, Docker, Redis, PostgreSQL, Go/Python services, root access, background daemons, or extra exposed ports.
+> **Mandatory Stack (cPanel-Ready)**: One unified **Next.js 15 + React 19 + TypeScript + Node.js + Tailwind CSS v4 + MySQL 8 / MariaDB + Prisma ORM** application. **No** separate backend servers, Docker, Redis, PostgreSQL, root access, background daemons, or extra exposed ports.
 
 ## Plan Documents
 
