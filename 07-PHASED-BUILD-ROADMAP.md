@@ -47,7 +47,7 @@
   - [08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md](./08-COMPLETE-REFERENCE-SCHEMA-CSS-AND-SEED.md) → *Section 2 (Exact `prisma/schema.prisma`)*, *Section 3 (14-Service Catalog Seed)*, *Section 4 (Blog Posts Seed)*
   - [09-COPILOTKIT-AI-SPEC.md](./09-COPILOTKIT-AI-SPEC.md) → *Section 3 (`AiConversation`, `AiMessage`, `AiUsageLog` Schema)*
   - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Mandate #1)*
-- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule`, `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`, `AiConversation`, `AiMessage`, `AiUsageLog`, `ProductBundle*`, `SeoPlanEntitlement`, `SeoUserCreditBalance`, `SeoReportTemplate`, `SeoRequestLog`, `SeoProjectIntegration`), push schema to MySQL, and write `prisma/seed.ts` (roles, permissions, currencies, gateways, default modules, navigation items, initial products, demo users).
+- **Scope**: Author `prisma/schema.prisma` (all 62 existing models + `AppModule` [with beta/rollout/maintenance flags], `CartItem`, `PasswordResetToken`, `SubAccount`, `Affiliate*`, `Incident`, `SiteEditRequest`, `CancellationRequest`, `OrderConversation`, `SeoMcpToken`, `UserIntegration`, `AiConversation`, `AiMessage`, `AiUsageLog`, `ProductBundle*`, `SeoPlanEntitlement`, `SeoUserCreditBalance`, `SeoReportTemplate`, `SeoRequestLog`, `SeoProjectIntegration`, `WorkflowRule`, `WorkflowRun`, `InternalProject`, `InternalTask`, `TaskTimeLog`, `FinancialApprovalRequest`, plus `exchangeRateToUsd` snapshots on `Order`/`Invoice` and `trialEndsAt` on `ClientService`), push schema to MySQL, and write `prisma/seed.ts`.
 - **Verify**: `npx prisma validate`, `npx prisma db push`, and `npx prisma db seed` succeed with zero errors.
 
 ---
@@ -259,14 +259,14 @@
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.3 (Products, Services, Orders, Billing & Checkout)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Clipped Set Draft Button & Products Prefix Bug)*
-- **Scope**: Wire `/admin/products*` (fixing `custom_` prefix mismatch, `isPopular` toggle, clipped `Set Draft` button, `ProductVisibility` direct links, `ProductBundle`, and `revalidatePath` on save), `/admin/orders*`, `/admin/fulfillment` (department work execution board w/ checklists & SLA), `/admin/services*`, `/admin/checkout` (no duplicate gateway keys), `/admin/billing/*` (with configurable Financial Approval Thresholds), `/admin/coupons`, `/admin/discounts`, and `/admin/payments/*`.
+- **Scope**: Wire `/admin/products*` (fixing `custom_` prefix mismatch, `isPopular` toggle, clipped `Set Draft` button, `ProductVisibility` direct links, `ProductBundle`, and `revalidatePath` on save), `/admin/orders*`, `/admin/fulfillment` (department work execution board w/ checklists & SLA), `/admin/tasks` (internal project boards, subtasks & time tracking), `/admin/services*` (with trial management & usage/overage billing), `/admin/checkout` (no duplicate gateway keys), `/admin/billing/*` + `/admin/billing/approvals` (dual-authorization `FinancialApprovalRequest` queue), `/admin/coupons`, `/admin/discounts`, and `/admin/payments/*`.
 - **Verify**: Product changes immediately update the public storefront; all order/billing data persists across server restarts.
 
 ### Milestone 7.4 — Support Inbox, CMS, Automation, Logs & Health
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 1 (1-to-1 Menu-to-Dedicated-Page Rule)*, *Section 3.5 (Support, CMS, Automation, Logs & Health)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Broken /admin/kb Redirect & Orphaned Inbox)*
-- **Scope**: Wire `/admin/inbox` (canonical inbox link, fixing `/admin/kb` redirect), `/admin/support/*`, `/admin/announcements` vs `/admin/mass-mail` vs `/admin/support/bulk-notifications` (separate dedicated pages), `/admin/store*`, `/admin/blog` vs `/admin/store/pages`, `/admin/navigation`, `/admin/media` (`storage.ts` real uploads), `/admin/automations` vs `/admin/cron` vs `/admin/queues`, `/admin/audit-logs` vs `/admin/logs`, and `/admin/health` (`/api/health/readiness`).
+- **Scope**: Wire `/admin/inbox` (canonical inbox link, fixing `/admin/kb` redirect), `/admin/support/*`, `/admin/announcements` vs `/admin/mass-mail` vs `/admin/support/bulk-notifications` (separate dedicated pages), `/admin/store*`, `/admin/blog` vs `/admin/store/pages`, `/admin/navigation`, `/admin/media` (`storage.ts` real uploads), `/admin/automations` (Workflow Automation Engine: `WorkflowRule` / `WorkflowRun` triggers, conditions, delays, actions), `/admin/cron`, `/admin/queues`, `/admin/audit-logs` vs `/admin/logs`, and `/admin/health` (`/api/health/readiness`).
 - **Verify**: Navigating every Admin sidebar item loads live DB data with zero console errors.
 
 ### Milestone 7.5 — De-Duplicated Settings, Secured Backups & OTA Updates

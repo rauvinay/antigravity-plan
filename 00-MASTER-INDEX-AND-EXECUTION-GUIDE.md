@@ -75,7 +75,8 @@
 ### 3.2 Strict Prohibitions & Runtime Rules (cPanel Compatibility)
 - **NO** independently running frontend/backend servers (must be one unified Next.js App Router app).
 - **NO** hardcoded production port — the server entrypoint (`server.js` / `app.js`) **must** bind to `process.env.PORT` for CloudLinux Passenger / LiteSpeed `Setup Node.js App` single-listener startup.
-- **NO** floating-point arithmetic for financial amounts — use integer `BigInt` cents or `Decimal` everywhere (orders, invoices, wallet ledger, taxes, discounts, proration, currency conversion).
+- **NO** floating-point arithmetic for financial amounts — use integer `BigInt` cents or `Decimal` everywhere (orders, invoices, wallet ledger, taxes, discounts, proration, currency conversion), and **persist `exchangeRateToUsd` snapshots** on every `Order` and `Invoice` so historical rates are never lost.
+- **Multi-Language (`i18n`) & Extensibility**: Wire the Topbar `EN | DE | ES | FR` selector to real dictionary-based UI/CMS translations (no no-op switcher), and follow the `AppModule` + `ModuleGuard` + `IntegrationIcon` registry contract so new modules plug in without rewriting existing ones.
 - **NO** requirement for Docker.
 - **NO** requirement for Redis (use MySQL `JobQueue` and `SeoResultCache` tables instead).
 - **NO** requirement for PostgreSQL.

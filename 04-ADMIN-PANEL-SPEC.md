@@ -81,7 +81,7 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
   8. **`blog_cms`** — Public Blog & CMS Pages
   9. **`knowledge_base`** — Public & Support Knowledge Base
   10. **`public_api`** — External REST / MCP API Access
-- **Behavior**: Disabling a module immediately hides its nav links in `AdminSidebar`, `DashboardSidebar`, `Navbar`, `Footer`, and Command Palette, and returns `503 Module Disabled` on its routes/APIs.
+- **Behavior**: Disabling a module immediately hides its nav links in `AdminSidebar`, `DashboardSidebar`, `Navbar`, `Footer`, and Command Palette, and returns `503 Module Disabled` on its routes/APIs. Each module also supports **Beta Access** (allowlisted users/plans), **Rollout Percentage** (`0–100%`), **Per-Plan Gating**, and **Module-Level Maintenance Mode**.
 
 ---
 
@@ -113,13 +113,14 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 - **`/admin/orders`, `orders/new`, `orders/[id]`, `orders/cancellations`, `orders/abandoned-checkouts`**:
   - All wired to Prisma `Order`, `OrderItem`, `OrderConversation`, `CancellationRequest`, `CartSession` (abandoned).
 - **`/admin/fulfillment`** (*Department Work Execution Board*): Paid orders awaiting assignment, department-based queues, staff workload balancing, milestone task checklists, SLA deadlines, delivery submission, and customer QA approval.
-  - `/admin/services`, `transfers`, `updowngrades`: Wired to `ClientService` with real proration calculation.
+- **`/admin/tasks`** (*Internal Tasks & Project Management*): Standalone internal project boards, tasks & subtasks, staff assignment, deadlines, internal comments, and staff time tracking (`InternalProject`, `InternalTask`, `TaskTimeLog`) independent of customer tickets.
+- **`/admin/services`, `transfers`, `updowngrades`**: Wired to `ClientService` with real proration calculation, **trial management** (`trialEndsAt`), and **usage/overage billing** rules.
 - **`/admin/checkout` & `/admin/payment-gateways`**:
   - Manages checkout UX settings (guest checkout, tax display, invoice auto-generation) and gateway enablement/fees/min-max/country rules (`db.paymentGateway`), **without** duplicate API key/secret fields (links to Integration Hub).
   - Fix custom gateway `.zip` upload to send `multipart/form-data` (verified by `ADMIN`, no unsafe `vm` execution).
-- **`/admin/billing/invoices`, `invoices/new`, `subscriptions`, `cash`, `coupons`, `discounts`, `payments/*`**:
+- **`/admin/billing/invoices`, `invoices/new`, `subscriptions`, `cash`, `approvals`, `coupons`, `discounts`, `payments/*`**:
   - All wired to Prisma `Invoice`, `InvoiceItem`, `ClientService`, `CashVault`, `Coupon`, `PaymentEvent`.
-  - **Financial Approval Thresholds**: Configurable refund and manual wallet adjustment limits (operations above threshold require `ADMIN` / `Finance Manager` approval and record an immutable `AuditLog` + `CashVault` entry).
+  - **Financial Approval & Dual-Authorization Queue (`/admin/billing/approvals`)**: Configurable thresholds for refunds, expenses, and manual wallet/ledger adjustments (`FinancialApprovalRequest`) requiring dual authorization / `ADMIN` / `Finance Manager` sign-off and recording an immutable `AuditLog` + `CashVault` entry.
 
 ### 3.4 SMM Manager (`/admin/smm/*`) & SEO Suite (`/admin/seo/*`)
 - **`/admin/smm/*`**:
@@ -140,7 +141,8 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 - **`/admin/inbox`**: Real `GET/POST/PATCH /api/admin/inbox` (`Lead` + `Ticket` unified view).
 - **`/admin/support/{tickets,kb,canned,fields,statuses,bulk-notifications}`**: Wired to Prisma `Ticket`, `KnowledgeBase`, `PredefinedReply`, `Setting`, `Notification`.
 - **`/admin/store`, `store/pages`, `blog`, `navigation`, `media`**: Wired to `Setting`, `Page`, `BlogPost`, `NavigationItem`, `Media` + `storage.ts` (real file uploads).
-- **`/admin/automation`**: Wired to `GET/POST /api/admin/automation` (`JobQueue` + `cron/tick` trigger + dead-letter retry).
+- **`/admin/automations`** (*Workflow Automation Engine*): Trigger → Condition → Delay → Action rule builder (`WorkflowRule`, `WorkflowRun`) automating order status transitions, invoice reminders, lead follow-ups, subscription renewals, and support ticket escalations via `JobQueue`.
+- **`/admin/cron` & `/admin/queues`**: Dedicated scheduled cron registry and `JobQueue` monitor (pending, running, failed, dead-letter, manual retry/replay).
 - **`/admin/audit-logs` & `/admin/logs` (Single Audit Engine, Filtered Views)**:
   - `/admin/audit-logs`: `AuditLog` filtered for staff activity, impersonation, role changes, financial approvals, and security events.
   - `/admin/logs`: System, email, and webhook delivery logs.

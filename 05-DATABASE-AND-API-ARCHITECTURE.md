@@ -23,13 +23,18 @@ Keep all 62 existing models and 31 enums, and add/update the following for 100% 
    - Persist CopilotKit chat threads, tool calls/results, and per-user/IP token & USD cost quotas (full Prisma definitions in `09-COPILOTKIT-AI-SPEC.md`).
 7. **Hidden Products & Bundles (`Product.visibility`, `ProductBundle`, `ProductBundleItem`)**:
    - Add `ProductVisibility` enum (`PUBLIC`, `HIDDEN`, `DIRECT_LINK`) and `visibility` field on `Product` (plus `directOrderToken?` if needed), and `ProductBundle` / `ProductBundleItem` models for multi-product bundles with `BigInt` / `Decimal` discount rules.
-   - **Decimal-Safe Money Rule**: All financial calculations (orders, invoices, wallet debits/credits, taxes, coupons, proration, currency conversion) must use integer `BigInt` cents or `Decimal` — never JavaScript floating-point math.
+   - **Decimal-Safe Money & Exchange-Rate Snapshot Rule**: All financial calculations (orders, invoices, wallet debits/credits, taxes, coupons, proration, currency conversion) must use integer `BigInt` cents or `Decimal` — never JavaScript floating-point math. Store `exchangeRateToUsd` (`Decimal(14, 6)`) directly on every `Order` and `Invoice` at creation time.
 8. **OpenSEO Suite Extensions (`SeoPlanEntitlement`, `SeoUserCreditBalance`, `SeoReportTemplate`, `SeoRequestLog`, `SeoProjectIntegration`)**:
    - `SeoPlanEntitlement`: Links `ProductPackage` (and `"FREE"`) to monthly credit allowance (`Decimal`), max projects, max crawl pages, max tracked keywords, allowed rank schedules, and feature flags (`promptResearch`, `promptExplorer`, `renderJs`, `lighthouse`, `clickstream`, `mcp`).
    - `SeoUserCreditBalance`: Tracks monthly remaining SEO credits, top-up credits, auto-reload settings, and cycle reset date per user.
    - `SeoReportTemplate`: Custom report templates (`name`, `whenToUse`, `instructions`, `accentColor`).
    - `SeoRequestLog`: Per-call telemetry (`userId`, `projectId`, `feature`, `provider`, `cacheHit`, `statusCode`, `latencyMs`, `costUsd`, `createdAt`).
    - `SeoProjectIntegration`: Per-project `GSC`, `GA4`, `Shopify` crawler bypass, and read-only `Embed` share token.
+9. **Workflow Engine, Internal Tasks, Financial Approvals & Feature Flags**:
+   - `WorkflowRule` & `WorkflowRun`: Trigger/condition/delay/action rules executed asynchronously via `JobQueue`.
+   - `InternalProject`, `InternalTask`, `TaskTimeLog`: Internal project boards, tasks/subtasks, staff assignments, and time tracking.
+   - `FinancialApprovalRequest`: Dual-authorization queue for refunds, expenses, and manual ledger adjustments (`requestedBy`, `approvedBy`, `amountCents`, `status`, `reason`).
+   - Extend `AppModule` with `betaOnly`, `rolloutPercent` (`0–100`), `maintenanceMode`, and `ClientService` with `trialEndsAt`.
 
 ---
 
