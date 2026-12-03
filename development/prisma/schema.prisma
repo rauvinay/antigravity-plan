@@ -413,6 +413,66 @@ model ProductRequirement {
 }
 
 // ============================================================================
+// PRODUCT VISIBILITY & BUNDLES (hidden products, direct order links, bundles)
+// ============================================================================
+
+model ProductVisibility {
+  id          String   @id @default(cuid()) @db.Char(255)
+  productId   String   @unique @db.Char(255)
+  isHidden    Boolean  @default(false) // hidden from public catalog, direct order link only
+  directOrderUrl String? @db.VarChar(500) // canonical direct order link when hidden
+  requireAuth Boolean  @default(false) // require login to view/order
+  allowedRoles String? @db.VarChar(255) // comma-separated roles allowed (e.g. "ADMIN,STAFF")
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime @updatedAt @db.Timestamp(6)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([isHidden])
+}
+
+model ProductBundle {
+  id          String   @id @default(cuid()) @db.Char(255)
+  name        String   @db.VarChar(255)
+  slug        String   @unique @db.VarChar(255)
+  description String?  @db.Text()
+  price       Decimal  @db.Decimal(10, 2) // bundle total price
+  currencyId  String   @db.Char(255)
+  isActive    Boolean  @default(true)
+  isPopular   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime @updatedAt @db.Timestamp(6)
+
+  currency Currency @relation(fields: [currencyId], references: [id])
+  items   ProductBundleItem[]
+
+  @@index([slug])
+  @@index([isActive])
+  @@index([currencyId])
+}
+
+model ProductBundleItem {
+  id          String   @id @default(cuid()) @db.Char(255)
+  bundleId    String   @db.Char(255)
+  productId   String   @db.Char(255)
+  packageId   String?  @db.Char(255) // optional: specific package within the product
+  quantity    Int      @default(1)
+  sortOrder   Int      @default(0)
+  isRequired  Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+
+  bundle  ProductBundle @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  product Product   @relation(fields: [productId], references: [id])
+  package ProductPackage? @relation(fields: [packageId], references: [id])
+
+  @@index([bundleId])
+  @@index([productId])
+  @@index([packageId])
+}
+
+// ============================================================================
 // CARTS & ORDERS
 // ============================================================================
 
@@ -1102,6 +1162,69 @@ model QueueJob {
   @@index([status])
   @@index([lockedAt])
   @@index([createdAt])
+}
+
+// ============================================================================
+// AI COPILOT (CopilotKit conversations, messages, usage logs)
+// ============================================================================
+
+model AiConversation {
+  id          String       @id @default(cuid()) @db.Char(255)
+  userId      String?      @db.Char(255)
+  guestToken  String?      @db.VarChar(255)
+  scope       String       @db.VarChar(32) // "public" | "user" | "admin"
+  title       String?      @db.VarChar(255)
+  createdAt   DateTime     @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime     @updatedAt @db.Timestamp(6)
+
+  user        User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    AiMessage[]
+  usageLogs   AiUsageLog[]
+
+  @@index([userId, updatedAt])
+  @@index([guestToken])
+  @@index([scope])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String         @id @default(cuid()) @db.Char(255)
+  conversationId String         @db.Char(255)
+  role           String         @db.VarChar(32) // "user" | "assistant" | "tool"
+  content        String         @db.LongText
+  toolName       String?        @db.VarChar(128)
+  toolArgsJson   Json?          @db.Json
+  toolResultJson Json?          @db.Json
+  createdAt      DateTime       @default(now()) @db.Timestamp(6)
+
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+model AiUsageLog {
+  id               String          @id @default(cuid()) @db.Char(255)
+  conversationId   String?         @db.Char(255)
+  userId           String?         @db.Char(255)
+  ipHash           String?         @db.VarChar(255)
+  scope            String          @db.VarChar(32) // "public" | "user" | "admin"
+  provider         String          @db.VarChar(64) // "openai" | "gemini" | "anthropic" | ...
+  model            String          @db.VarChar(128)
+  promptTokens     Int             @default(0)
+  completionTokens Int             @default(0)
+  totalTokens      Int             @default(0)
+  estimatedCostUsd Decimal         @default(0) @db.Decimal(10, 6)
+  status           String          @db.VarChar(32) // "success" | "rate_limited" | "error"
+  createdAt        DateTime        @default(now()) @db.Timestamp(6)
+
+  conversation     AiConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  user             User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([ipHash, createdAt])
+  @@index([scope])
+  @@map("ai_usage_logs")
 }
 
 // ============================================================================

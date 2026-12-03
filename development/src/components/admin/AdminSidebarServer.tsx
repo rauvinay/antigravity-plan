@@ -110,6 +110,13 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     module: "seo_suite",
   },
   {
+    key: "admin-ai-copilot",
+    label: "AI Copilot",
+    href: "/admin/ai/copilot",
+    icon: Bot,
+    module: "ai_copilot",
+  },
+  {
     key: "admin-support",
     label: "Support",
     href: "/admin/inbox",
@@ -128,6 +135,12 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     label: "Settings",
     href: "/admin/settings",
     icon: Settings,
+    items: [
+      { key: "admin-settings-auth", label: "Authentication", href: "/admin/settings/auth", icon: Settings, module: "public_api" },
+      { key: "admin-settings-invoicing", label: "Invoicing", href: "/admin/settings/invoicing", icon: CreditCard, module: "billing_wallet" },
+      { key: "admin-settings-notifications", label: "Notifications", href: "/admin/settings/notifications", icon: Mail, module: "support_helpdesk" },
+      { key: "admin-settings-security", label: "Security", href: "/admin/settings/security", icon: Shield, module: "public_api" },
+    ],
   },
   {
     key: "admin-logs",
@@ -195,6 +208,11 @@ function GlobeIcon() {
 function BookOpenIcon() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+  );
+}
+function Bot() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
   );
 }
 function Settings() {
