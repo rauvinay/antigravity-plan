@@ -37,9 +37,10 @@
      ```
    - **Rule**: Coding agents must **only** edit files inside `development/`. `production/` is populated solely by an automated release/promote script after `lint`, `typecheck`, `test`, and `next build` succeed, and only `production/` is pushed to the production GitHub branch or live cPanel/VPS server.
 
-3. **Central Integration Hub (Single Source of Truth for Credentials)**
-   - **All** third-party API keys, OAuth client secrets, webhook secrets, SMTP passwords, payment gateway secrets, SMM provider keys, SEO/AI provider keys, captcha secrets, and remote storage credentials must be managed **exclusively** in **Admin → Integrations → Integrations Hub** (`/admin/integrations`), backed by AES-256-GCM encrypted `Integration` (and linked `PaymentGateway` / `SmmProvider`) records.
-   - **Zero Duplicate Credential Fields**: Remove all credential/API key inputs from `/admin/settings/*`, `/admin/checkout`, `/admin/seo/api`, `/admin/smm/providers`, `/admin/maintenance/backups`, and `/admin/maintenance/updates`.
+3. **Central Integration Hub (Single Source of Truth for Credentials — SMM Providers Exempted)**
+   - **All** third-party API keys, OAuth client secrets, webhook secrets, SMTP passwords, payment gateway secrets, SEO/AI provider keys, captcha secrets, and remote storage credentials must be managed **exclusively** in **Admin → Integrations → A. Integrations** (`/admin/integrations`), backed by AES-256-GCM encrypted `Integration` (and linked `PaymentGateway`) records.
+   - **Exemption — SMM Providers**: SMM Panel providers (`SmmProvider`: API URL + encrypted `apiKeyEnc`) are **exempted** from the Central Integration Hub and managed directly in **Admin → SMM Management → Providers** (`/admin/smm/providers`).
+   - **Zero Duplicate Credential Fields**: Remove all other credential/API key inputs from `/admin/settings/*`, `/admin/checkout`, `/admin/seo/api`, `/admin/maintenance/backups`, and `/admin/maintenance/updates`.
    - Feature pages (e.g. SEO Suite, SMM Manager, Checkout, Mail/Notifications) may configure **feature-specific non-secret settings** (e.g., markup %, crawl depth, default sender name, rate limits, fallback priority) and display a read-only connection badge with a deep link (`"Manage credentials in Integration Hub →"`).
 
 4. **Distinct Icon for Every Integration**

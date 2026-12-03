@@ -9,12 +9,14 @@
 - **Auth Guard (`(admin)/layout.tsx`)**: Server-side check of `ws_session`; must be `ACTIVE` user with `role: ADMIN | STAFF` (else redirect to `/login?redirect=/admin`).
 - **Desktop Sidebar (`workspace-rail`, `244px`)**: Docked open at `>= 1025px` (matching `/dashboard`), drawer on mobile.
 - **Topbar (`44px`)**: Breadcrumb `Admin HQ > {pageTitle}`, live queue count pills (fetched from `/api/admin/overview`, never hardcoded `12` / `5`), `Search (⌘K)` Command Palette, `Ask Loon` Copilot drawer (wired to `POST /api/copilotkit` with `scope: "admin"`, never hardcoded reply string), Language/Currency/Theme switchers, live Notifications Bell (`GET /api/admin/notifications`), and dynamic Profile avatar (from `GET /api/auth/me`, never hardcoded `"AD"` / `"ops@webservicers.io"`).
-- **Sidebar Navigation Fixes**:
+- **Sidebar Navigation Fixes & Zero Orphaned Pages Rule**:
+  - **No Orphaned Pages**: Every existing page in Admin, User Dashboard, and Public Frontend **must** have a visible navigation link in its respective Sidebar / Navbar whenever its parent module is enabled in `B. App & Modules` (and be hidden when disabled).
+  - Add dedicated **SMM Management** section in `AdminSidebar` (gated by `smm_panel`): `Orders Queue` (`/admin/smm/orders`), `Service Manager` (`/admin/smm/services`), `Categories` (`/admin/smm/categories`), `Providers & APIs` (`/admin/smm/providers`), `Import Services & Pricing` (`/admin/smm/import`).
+  - Add dedicated **SEO Management** section in `AdminSidebar` (gated by `seo_suite`): `SEO Health` (`/admin/seo/health`), `Operations & Crawls` (`/admin/seo/operations`), `Data Sources` (`/admin/seo/data-sources`), `Quotas & Limits` (`/admin/seo/limits`), `API Configuration` (`/admin/seo/api`).
   - Eliminate all **duplicate React `key={item.href}`** collisions (`/admin/integrations`, `/admin/api-keys`, `/admin/settings/auth`, `/admin/settings/invoicing`, `/admin/settings/notifications`, `/admin/announcements`, `/admin/logs`, `/admin/products/addons`).
   - Fix misplaced links (`Domains & Servers` and `Provisioning` pointing to `dataforseo`/`stripe`).
   - Fix `/admin/kb` redirect (point to `/admin/support/kb`, not `/admin/store/pages`).
-  - Point Support Inbox directly to real `/admin/inbox` (remove mock `/admin/support/inbox`).
-  - Add missing sidebar links for **SMM Manager** (`/admin/smm/*`) and **SEO Suite** (`/admin/seo/*`), all gated by enabled `AppModule`s.
+  - Point Support Inbox directly to real `/admin/inbox` (remove mock `/admin/support/inbox`), and include `/admin/store`, `/admin/workspace-manager`, and `/admin/products/new`.
 
 ---
 
@@ -23,25 +25,24 @@
 Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 
 ### 2.1 `A. Integrations` (`/admin/integrations`, `/admin/integrations/category/[category]`, `/admin/integrations/[id]`) — **Central Integration Hub**
-- **Single Source of Truth**: Every third-party credential in the entire platform lives **only** here (`db.integration` encrypted with AES-256-GCM, plus unified hub bridges to `db.paymentGateway` and `db.smmProvider`).
+- **Single Source of Truth (SMM Providers Exempted)**: Every third-party credential in the platform lives **only** here (`db.integration` encrypted with AES-256-GCM, plus unified hub bridge to `db.paymentGateway`). **Exception**: SMM Panel providers (`db.smmProvider`) are **exempted** from `/admin/integrations` and managed directly inside **Admin → SMM Management → Providers** (`/admin/smm/providers`).
 - **Distinct Icon per Integration**: Every card renders its own brand SVG via `<IntegrationIcon slug={provider} />` (fixes search icon overlapping `"S"` in `"Search integrations..."` with `pl-9`).
 - **Category-Based Sub-Pages**:
-  - `/admin/integrations` acts as the Hub Overview / Category Directory (with quick counts of active vs total integrations per category), and **every category has its own dedicated page** (`/admin/integrations/category/[category]`, e.g., `payment`, `seo`, `ai`, `smm`, `auth`, `mail`, `sms`, `storage`, `captcha`, `analytics`, `updater`) so each page shows **only** the integrations belonging to that category (e.g., Payment Integrations shows only payment providers, Auth shows only OAuth/SSO providers, AI shows only LLM providers, Mail shows only email providers).
+  - `/admin/integrations` acts as the Hub Overview / Category Directory (with quick counts of active vs total integrations per category), and **every category has its own dedicated page** (`/admin/integrations/category/[category]`, e.g., `payment`, `seo`, `ai`, `auth`, `mail`, `sms`, `storage`, `captcha`, `analytics`, `updater`) so each page shows **only** the integrations belonging to that category (e.g., Payment Integrations shows only payment providers, Auth shows only OAuth/SSO providers, AI shows only LLM providers, Mail shows only email providers).
   - **Two Sections / Tabs on Every Category Page**:
     1. **`Active`** tab: Displays **only** the currently enabled/active integrations in that category for quick inspection, status checks, and configuration.
     2. **`All Modules`** tab: Displays **all** available integrations/plugins in that category so admins can browse, enable, and configure additional integrations at any time.
-- **Categories (11)**:
+- **Categories (10)**:
   1. `Payment Gateways` (`stripe`, `paypal`, `razorpay`, `payu`, `cashfree`, `coinpayments`, `bank_manual`)
   2. `SEO Data Providers` (`dataforseo`, `seranking`, `semrush`, `ahrefs`, `serper`, `mangools`)
   3. `AI / LLM Providers` (`openai`, `anthropic`, `gemini`, `openrouter`, `grok`, `mistral`)
-  4. `SMM Panels` (links/manages `SmmProvider` API URL + `apiKeyEnc` via PerfectPanel v2)
-  5. `OAuth & SSO` (`google`, `microsoft`, `github`)
-  6. `Email / SMTP` (`smtp`, `sendgrid`, `mailgun`, `ses`, `mailchimp`)
-  7. `SMS / OTP` (`twilio`, `vonage`)
-  8. `Cloud Storage` (`local`, `r2`, `s3`, `ftp`)
-  9. `Captcha / Bot Shield` (`turnstile`, `recaptcha`, `hcaptcha`)
-  10. `Analytics & Search` (`gsc`, `ga4`)
-  11. `Release & Updater` (`github` token for OTA updates)
+  4. `OAuth & SSO` (`google`, `microsoft`, `github`)
+  5. `Email / SMTP` (`smtp`, `sendgrid`, `mailgun`, `ses`, `mailchimp`)
+  6. `SMS / OTP` (`twilio`, `vonage`)
+  7. `Cloud Storage` (`local`, `r2`, `s3`, `ftp`)
+  8. `Captcha / Bot Shield` (`turnstile`, `recaptcha`, `hcaptcha`)
+  9. `Analytics & Search` (`gsc`, `ga4`)
+  10. `Release & Updater` (`github` token for OTA updates)
 - **Detail Drawer / Page (`/admin/integrations/[id]`)**:
   - Loads masked config from `GET /api/admin/integrations?category=...&provider=...`.
   - Uses proper per-field state (`Record<string, string>` — fixing the `extraField1` shared-state bug).
@@ -101,7 +102,7 @@ Under **Integrations & API** in `AdminSidebar`, provide two top-level sub-pages:
 - **`/admin/smm/*`**:
   - `orders`: Real `SmmOrder` table + `Retry Dispatch` / `Sync Status` / `Refund` actions via `perfectpanel.ts`.
   - `services` & `categories`: Real `SmmService` CRUD + bulk margin update.
-  - `providers`: Manages provider **non-secret** settings (name, base URL, default markup %) and links to Integration Hub for `apiKeyEnc` (or stores via unified vault) + live `Test Balance` (`action=balance`).
+  - `providers`: Manages SMM Providers directly (`SmmProvider`: name, base URL, encrypted `apiKeyEnc`, default markup %) — **exempted from Central Integration Hub** — plus live `Test Balance` (`action=balance`).
   - `import`: Fetches live catalog from PerfectPanel `action=services`, previews margin markup, and bulk-upserts into `SmmService`.
 - **`/admin/seo/*`**:
   - `api` & `data-sources`: **Remove duplicate API key fields**; instead configure provider waterfall order, enable/disable per-feature, and link to Integration Hub for credentials.

@@ -72,7 +72,7 @@
   - [01-EXACT-UI-UX-DESIGN-SYSTEM.md](./01-EXACT-UI-UX-DESIGN-SYSTEM.md) → *Section 4 (Workspace Shell Geometry)*
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 1 (Admin Shell, Sidebar & Topbar)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Duplicate React Keys & Collapsed Sidebar)*
-- **Scope**: Build `AdminShell`, `AdminSidebar` (docked 244px desktop rail, zero duplicate React keys, module-gated), and `AdminTopbar` (live counts, Command Palette `⌘K`, Loon drawer hook, real user profile).
+- **Scope**: Build `AdminShell`, `AdminSidebar` (docked 244px desktop rail, zero duplicate React keys, module-gated, **Zero Orphaned Pages**: includes dedicated **SMM Management** and **SEO Management** sections gated by `smm_panel` / `seo_suite`, plus `/admin/inbox`, `/admin/store`, `/admin/workspace-manager`), and `AdminTopbar` (live counts, Command Palette `⌘K`, Loon drawer hook, real user profile).
 - **Verify**: `/admin` layout renders with zero React key console errors and respects active session + module visibility.
 
 ### Milestone 2.4 — Central Integration Hub (`A. Integrations`) & App Toggles (`B. App & Modules`)
@@ -81,7 +81,7 @@
   - [00-MASTER-INDEX-AND-EXECUTION-GUIDE.md](./00-MASTER-INDEX-AND-EXECUTION-GUIDE.md) → *Section 2 (Mandates #3, #4, #6)*
   - [06-BUG-REPORT-AND-MISSING-FEATURES.md](./06-BUG-REPORT-AND-MISSING-FEATURES.md) → *Section 2.3 (Broken Integrations & Search Icon Overlap)*
 - **Scope**:
-  - `A. Integrations` (`/admin/integrations`, `/admin/integrations/category/[category]`, & `[id]`) + `/api/admin/integrations` & `/api/admin/integrations/test`: dedicated category pages (`payment`, `auth`, `ai`, `mail`, `seo`, `smm`, `sms`, `storage`, `captcha`, `analytics`, `updater`), each with **`Active`** (enabled only) and **`All Modules`** (all available) tabs, encrypted credential vault, distinct brand icons, multi-field state, and live Test Connection.
+  - `A. Integrations` (`/admin/integrations`, `/admin/integrations/category/[category]`, & `[id]`) + `/api/admin/integrations` & `/api/admin/integrations/test`: dedicated category pages (`payment`, `auth`, `ai`, `mail`, `seo`, `sms`, `storage`, `captcha`, `analytics`, `updater` — **SMM Providers exempted**), each with **`Active`** (enabled only) and **`All Modules`** (all available) tabs, encrypted credential vault, distinct brand icons, multi-field state, and live Test Connection.
   - `B. App & Modules` (`/admin/integrations/modules`) + `/api/admin/modules` & `/api/modules/public` (toggles for `products_store`, `smm_panel`, `seo_suite`, `support_helpdesk`, `billing_wallet`, `affiliates_resellers`, `ai_copilot`, `blog_cms`, `knowledge_base`, `public_api`).
 - **Verify**: Unauthenticated `/api/admin/*` returns `401`; credentials save encrypted in `db.integration`; toggling a module persists in MySQL and hides/shows its navigation & APIs.
 
@@ -189,7 +189,7 @@
 ### Milestone 5.3 — Admin SMM Manager (`orders`, `services`, `categories`, `providers`, `import`)
 - **Reference Docs**:
   - [04-ADMIN-PANEL-SPEC.md](./04-ADMIN-PANEL-SPEC.md) → *Section 3.4 (SMM Manager)*
-- **Scope**: Build `/admin/smm/*` wired 100% to Prisma (`SmmProvider`, `SmmService`, `SmmOrder`), with `/admin/smm/providers` managing non-secret settings + Hub link and `/admin/smm/import` fetching live PerfectPanel catalogs with margin markup preview.
+- **Scope**: Build `/admin/smm/*` wired 100% to Prisma (`SmmProvider`, `SmmService`, `SmmOrder`), with `/admin/smm/providers` managing SMM Provider URL & encrypted `apiKeyEnc` directly (exempted from Central Integration Hub) and `/admin/smm/import` fetching live PerfectPanel catalogs with margin markup preview.
 - **Verify**: Admin can import services from a provider, adjust margins, and retry/refund SMM orders.
 
 ### Milestone 5.4 — Queue Worker & Cron Tick Handlers
