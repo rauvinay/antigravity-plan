@@ -28,6 +28,24 @@ const PUBLIC_PATHS = [
 
 const ADMIN_API_PREFIX = "/api/admin";
 
+// Legacy service URL redirects (doc 02 Section 2.3)
+const LEGACY_SERVICE_REDIRECTS: Record<string, string> = {
+  "/website": "/services/website",
+  "/website-design": "/services/website-design",
+  "/seo": "/services/seo",
+  "/google-my-business": "/services/google-my-business",
+  "/google-search-ads": "/services/google-search-ads",
+  "/google-shopping-ads": "/services/google-shopping-ads",
+  "/facebook-ads": "/services/facebook-ads",
+  "/instagram-ads": "/services/instagram-ads",
+  "/youtube-ads": "/services/youtube-ads",
+  "/tiktok-marketing": "/services/tiktok-marketing",
+  "/linkedin-marketing": "/services/linkedin-marketing",
+  "/android-marketing": "/services/android-marketing",
+  "/marketing-analytics": "/services/marketing-analytics",
+  "/social-media-marketing": "/services/social-media-marketing",
+};
+
 /**
  * Middleware: enforce security rules on incoming requests.
  * - /api/admin* is NEVER public (Security fix S1)
@@ -53,6 +71,12 @@ export function middleware(request: NextRequest) {
   // For non-public, non-admin API routes, require auth (enforced in route handler)
   if (pathname.startsWith("/api/")) {
     return NextResponse.next();
+  }
+
+  // Legacy service URL redirects (301 permanent)
+  const legacyTarget = LEGACY_SERVICE_REDIRECTS[pathname];
+  if (legacyTarget) {
+    return NextResponse.redirect(new URL(legacyTarget, request.url), 301);
   }
 
   // For page routes, redirect unauthenticated users to /login for protected pages

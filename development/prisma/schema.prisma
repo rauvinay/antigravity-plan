@@ -191,6 +191,8 @@ enum CurrencyCode {
   USD
   EUR
   GBP
+  CAD
+  AUD
   INR
 }
 

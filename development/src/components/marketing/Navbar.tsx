@@ -10,10 +10,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 import { Menu, ShoppingCart, ChevronDown, X } from "lucide-react";
-
-interface NavbarProps {}
 
 export function Navbar() {
   const [navItems, setNavItems] = React.useState<Array<{
@@ -220,9 +217,8 @@ export function Navbar() {
                       </button>
                     </div>
                   </div>
+                )}
               </div>
-                )
-              )
             ) : (
               <div className="flex items-center gap-2">
                 <Link href="/login" className="font-mono-label text-xs px-3 py-2 rounded-md text-[var(--ws-text-secondary)] hover:bg-[var(--secondary)] hover:text-[var(--ws-foreground)] transition-colors">
