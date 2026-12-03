@@ -1,0 +1,388 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   WebServicers — Exact UI/UX Design System (per 01-EXACT-UI-UX-DESIGN-SYSTEM.md)
+   Marketing tokens (:root) + Workspace light/dark ([data-cpki-design="workspace"])
+   ============================================================================ */
+
+/* --------------------------------------------------------------------------
+   1. Typography — Plus Jakarta Sans + Spline Sans Mono (loaded in layout.tsx)
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Base typography */
+  --font-jakarta: "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Spline Sans Mono", "SFMono-Regular", Consolas, "Liberation Mono",
+    Menlo, monospace;
+
+  /* ===== Marketing / Public Storefront tokens ===== */
+  --ws-background: #fcfbf7;
+  --ws-background-warm: #fffbf5;
+  --ws-foreground: #14232b;
+  --ws-text-primary: #14232b;
+  --ws-text-secondary: #535862;
+  --ws-card: #ffffff;
+  --ws-border-color: rgba(221, 211, 197, 0.65);
+  --ws-border-container: #dbdbe5;
+  --ws-brand-mint: #85ecce;
+  --ws-brand-lilac: #bec2ff;
+  --ws-brand-lilac-deep: #5b62d4;
+  --ws-brand-lilac-soft: #eee6fe;
+  --ws-accent-purple: #6666fc;
+  --ws-accent-blue: #45a2ff;
+  --ws-brand-orange: #ffac4d;
+  --ws-brand-red: #fa5f67;
+  --ws-dark-surface: #0a091c;
+  --ws-dark-card: #121129;
+  --ws-gray-1000: #181c1f;
+
+  /* Inline status hexes (Marketing / Install) */
+  --ws-status-success-text: #087858;
+  --ws-status-success-bg: #e8fbf4;
+  --ws-status-success-bg-alt: #ecfcf6;
+  --ws-status-success-border: #c8ecdf;
+  --ws-status-accent-bg: #eef0ff;
+  --ws-status-neutral-border: #ddd3c5;
+  --ws-status-code-bg: #f3f2ee;
+  --ws-status-code-hover-bg: #f7f7f9;
+
+  /* Marketing gradients */
+  --ws-gradient-hero: linear-gradient(120deg, #5b62d4 0%, #6666fc 55%, #45a2ff 100%);
+  --ws-copilot-ellipse-1: rgba(190, 194, 255, 0.34);
+  --ws-copilot-ellipse-2: rgba(133, 236, 206, 0.28);
+  --ws-copilot-ellipse-3: rgba(238, 230, 254, 0.45);
+  --ws-copilot-ellipse-4: rgba(190, 194, 255, 0.22);
+  --ws-dark-glow-1: rgba(102, 102, 252, 0.2);
+  --ws-dark-glow-2: rgba(133, 236, 206, 0.12);
+
+  /* Base body */
+  --background: var(--ws-background);
+  --foreground: var(--ws-foreground);
+}
+
+/* Workspace light theme */
+[data-cpki-design="workspace"]:not([data-cpki-theme="dark"]) {
+  --sidebar: #ededf5;
+  --sidebar-foreground: #434456;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #4b58b5;
+  --sidebar-border: #d7d8e8;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.255 0.014 285);
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
+  --muted: oklch(0.975 0.004 295);
+  --secondary: oklch(0.96 0.008 295);
+  --muted-foreground: oklch(0.505 0.015 290);
+  --border: #dedfe9;
+  --input: #c9cbdc;
+  --primary: #5966c8;
+  --primary-text: #4b58b5;
+  --accent: #eef0ff;
+  --ring: #5966c8;
+  --success: #087858;
+  --success-subtle: #e8fbf4;
+  --insight-surface: #ecfcf6;
+  --insight-border: #c8ecdf;
+  --learning: #f1f3ff;
+  --learning-accent: #e0e5ff;
+  --lilac-subtle: #ebe8fb;
+  --lilac-foreground: #645190;
+  --warning: oklch(0.43 0.075 70);
+  --warning-subtle: oklch(0.966 0.033 80);
+  --destructive: oklch(0.5 0.16 17);
+  --danger-subtle: oklch(0.965 0.021 20);
+  --brand-lilac: #7480f1;
+  --brand-mint: #23d5a2;
+  --brand-gradient: linear-gradient(90deg, #7480f1 6.801%, #23d5a2 95.877%);
+  --radius-control: 8px;
+  --radius-surface: 12px;
+  --radius-template: 0.9rem;
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.04);
+  --shadow-page: 0 2px 8px oklch(0 0 0 / 0.025);
+  --overlay-shadow: 0 18px 60px oklch(0 0 0 / 0.16);
+}
+
+/* Workspace dark theme */
+[data-cpki-design="workspace"][data-cpki-theme="dark"] {
+  --sidebar: #191a25;
+  --sidebar-foreground: #c1c3d9;
+  --sidebar-accent: #30344b;
+  --sidebar-accent-foreground: #dadfff;
+  --sidebar-border: #3b3f53;
+  --background: oklch(0.185 0.012 285);
+  --foreground: oklch(0.91 0.007 285);
+  --card: oklch(0.205 0.014 285);
+  --popover: oklch(0.235 0.017 285);
+  --muted: oklch(0.23 0.014 285);
+  --secondary: oklch(0.265 0.019 285);
+  --muted-foreground: oklch(0.74 0.02 285);
+  --border: #343947;
+  --input: #4b5367;
+  --primary: #626daf;
+  --primary-text: #b9c1ed;
+  --accent: #30374b;
+  --ring: #a9b6ff;
+  --success: #76e6c5;
+  --success-subtle: #183c31;
+  --insight-surface: #19352d;
+  --insight-border: #305247;
+  --learning: #222127;
+  --learning-accent: #39373f;
+  --lilac-subtle: #302a40;
+  --lilac-foreground: #c6b8ed;
+  --warning: oklch(0.78 0.11 75);
+  --warning-subtle: oklch(0.28 0.04 75);
+  --destructive: oklch(0.7 0.16 20);
+  --danger-subtle: oklch(0.27 0.05 20);
+  --brand-lilac: #7480f1;
+  --brand-mint: #23d5a2;
+  --brand-gradient: linear-gradient(90deg, #7480f1 6.801%, #23d5a2 95.877%);
+  --radius-control: 8px;
+  --radius-surface: 12px;
+  --radius-template: 0.9rem;
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.04);
+  --shadow-page: 0 2px 8px oklch(0 0 0 / 0.025);
+  --overlay-shadow: 0 18px 60px oklch(0 0 0 / 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   2. Base body & typography rules
+   -------------------------------------------------------------------------- */
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jakarta);
+  font-size: 16px;
+  line-height: 1.42;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  margin: 0;
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.display-title {
+  font-family: var(--font-jakarta);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+.hero-emphasis {
+  background: var(--ws-gradient-hero);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   3. Marketing surfaces & cards
+   -------------------------------------------------------------------------- */
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 32px rgba(20, 35, 43, 0.06);
+}
+
+.surface-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(221, 211, 197, 0.65);
+  box-shadow: 0 4px 24px rgba(20, 35, 43, 0.04);
+}
+.surface-card:hover {
+  border-color: rgba(190, 194, 255, 0.9);
+  box-shadow: 0 12px 36px rgba(91, 98, 212, 0.08);
+}
+
+.bg-copilot-gradient {
+  background: var(--ws-background-warm);
+  position: relative;
+  overflow: hidden;
+}
+.bg-copilot-gradient::before,
+.bg-copilot-gradient::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: 0;
+}
+.bg-copilot-gradient::before {
+  top: -10%;
+  left: -10%;
+  width: 60vw;
+  height: 60vw;
+  background: var(--ws-copilot-ellipse-1);
+}
+.bg-copilot-gradient::after {
+  bottom: -10%;
+  right: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: var(--ws-copilot-ellipse-3);
+}
+
+.bg-dark-enterprise {
+  background: var(--ws-dark-surface);
+  position: relative;
+  overflow: hidden;
+}
+.bg-dark-enterprise::before,
+.bg-dark-enterprise::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: 0;
+}
+.bg-dark-enterprise::before {
+  top: -15%;
+  left: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: var(--ws-dark-glow-1);
+}
+.bg-dark-enterprise::after {
+  bottom: -10%;
+  right: -15%;
+  width: 40vw;
+  height: 40vw;
+  background: var(--ws-dark-glow-2);
+}
+
+/* --------------------------------------------------------------------------
+   4. cpki-btn-danger (required fix)
+   -------------------------------------------------------------------------- */
+
+.cpki-btn-danger {
+  background: var(--destructive, #fa5f67);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-control, 8px);
+  padding: 0 1rem;
+  height: 36px;
+  font-family: var(--font-jakarta);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, opacity 140ms ease;
+}
+.cpki-btn-danger:hover {
+  opacity: 0.9;
+}
+.cpki-btn-danger:active {
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   5. Workspace shell geometry (.app-shell--workspace)
+   -------------------------------------------------------------------------- */
+
+.app-shell--workspace {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  grid-template-rows: 44px minmax(0, 1fr);
+  padding: 10px;
+  min-height: 100vh;
+  background: var(--sidebar);
+}
+
+@media (max-width: 1024px) {
+  .app-shell--workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 8px;
+  }
+}
+
+.workspace-rail {
+  width: 244px;
+  padding: 0 10px 0 0;
+  height: calc(100vh - 20px);
+  position: sticky;
+  top: 10px;
+}
+
+@media (max-width: 1024px) {
+  .workspace-rail {
+    width: auto;
+    height: auto;
+    position: static;
+    top: auto;
+    padding: 0;
+  }
+}
+
+.shell-topbar {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px 12px 0 0;
+  border: 1px solid var(--border);
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shell-content-surface {
+  padding: 24px 30px 36px;
+  border-radius: 0 0 12px 12px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  min-height: calc(100vh - 64px);
+  box-shadow: var(--shadow-page);
+  background: var(--background);
+}
+
+/* --------------------------------------------------------------------------
+   6. Animations
+   -------------------------------------------------------------------------- */
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Tailwind inline theme map (consumed by @theme inline in JS if needed) */
+@theme inline {
+  --radius-control: var(--radius-control);
+  --radius-surface: var(--radius-surface);
+  --radius-template: var(--radius-template);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-page: var(--shadow-page);
+  --overlay-shadow: var(--overlay-shadow);
+}
